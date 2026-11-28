@@ -777,78 +777,7 @@ function SalesTab({ token }: { token: string }) {
 
       {loaded && data ? (
         <>
-          {/* ===== بطاقة الصافي — الأرقام الرئيسية ===== */}
-          <div className="overflow-hidden rounded-3xl bg-gradient-to-bl from-[#414D36] via-[#35412E] to-[#23291B] p-5 text-white shadow-lg">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black tracking-wide text-[#C9D3A8]">الصافي بعد الخصم والهدايا</span>
-              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-[#C9D3A8]">{periodLabel}</span>
-            </div>
-            <p className="mt-1.5 text-4xl font-black tracking-tight">{money(net)}</p>
-            <p className="mt-1 text-[11px] font-medium text-white/60">الفرق بين الإيرادات والمصاريف خلال الفترة</p>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-white/10 p-3">
-                <span className="text-[10px] font-black text-[#C9D3A8]">💵 الإيرادات</span>
-                <p className="mt-1 text-xl font-black">{money(incoming)}</p>
-              </div>
-              <div className="rounded-2xl bg-white/10 p-3">
-                <span className="text-[10px] font-black text-[#FBE3DC]">💸 المصروف</span>
-                <p className="mt-1 text-xl font-black">{money(expensesTotal)}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* ===== المصاريف ===== */}
-          <Card className="p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <p className="text-xs font-extrabold text-coffee-900">المصروفات</p>
-                <span className="rounded-full bg-[#FBE3DC] px-2.5 py-1 text-[10px] font-black text-[#C4482E]">{money(expensesTotal)}</span>
-              </div>
-              <button
-                onClick={() => { setExpName(''); setExpAmount(''); setExpDate(''); setExpErr(''); setShowExpense(true); }}
-                className="rounded-xl bg-[#C4482E] px-4 py-2.5 text-xs font-extrabold text-white transition active:scale-95">
-                + إضافة مصروف
-              </button>
-            </div>
-            {expenses.length === 0 ? (
-              <p className="py-6 text-center text-xs font-bold text-neutral-400">لا توجد مصاريف مسجّلة في هذه الفترة</p>
-            ) : (
-              <>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-right text-xs">
-                    <thead>
-                      <tr className="border-b border-beige text-[10px] font-black text-neutral-400">
-                        <th className="pb-2">المصروف</th>
-                        <th className="pb-2 text-center">المبلغ</th>
-                        <th className="pb-2 text-center">التاريخ</th>
-                        <th className="pb-2 text-center">حذف</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(showAllExpenses ? expenses : expenses.slice(0, 1)).map((e) => (
-                        <tr key={e.id} className="border-b border-dashed border-beige last:border-0">
-                          <td className="py-2 font-extrabold text-coffee-900">{e.name_ar || '—'}</td>
-                          <td className="py-2 text-center font-black text-[#C4482E]">{money(e.amount_cents)}</td>
-                          <td className="py-2 text-center text-[10px] font-bold text-neutral-400" dir="ltr">{e.spent_at}</td>
-                          <td className="py-2 text-center">
-                            <button disabled={expBusy} onClick={() => expWrap(async () => {
-                              await arpc('admin_delete_expense', { p_token: token, p_id: e.id });
-                              load();
-                            })} className="rounded-lg bg-red-50 px-2.5 py-1 text-[10px] font-extrabold text-red-500 hover:bg-red-100 disabled:opacity-40">حذف</button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                {expenses.length > 1 && (
-                  <button onClick={() => setShowAllExpenses((v) => !v)} className="mt-3 w-full rounded-xl bg-[#FAF5EA] py-2.5 text-[11px] font-extrabold text-neutral-600 ring-1 ring-beige hover:bg-[#F3EAD6]">
-                    {showAllExpenses ? 'إخفاء باقي المصاريف' : `عرض باقي المصاريف (${expenses.length - 1})`}
-                  </button>
-                )}
-              </>
-            )}
-          </Card>
+          <></>
 
           {showExpense && (
             <div className="fixed inset-0 z-[110] grid place-items-center bg-black/50 p-4 backdrop-blur-sm anim-fade">
