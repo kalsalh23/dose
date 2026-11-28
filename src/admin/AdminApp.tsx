@@ -709,6 +709,7 @@ function SalesTab({ token }: { token: string }) {
   const ordersAll = (data?.orders ?? []) as any[];
 
   const filterOpts: { id: SalesFilter; label: string }[] = [
+    { id: 'all', label: 'الكل' },
     { id: 'app', label: 'طلبات' },
     { id: 'gifts', label: 'هدايا' },
   ];
