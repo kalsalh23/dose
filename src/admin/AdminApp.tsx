@@ -824,8 +824,12 @@ function SalesTab({ token }: { token: string }) {
 
             {/* ===== إجماليات مالية ===== */}
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4 mt-3">
-              <StatCard label="إجمالي المبيعات (داخلة)" value={money(incoming)} sub={num(ordersCount) + ' طلب'} tone="bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D]" icon={<Icon name="arrow-down" size={20} />} />
-              <StatCard label="إجمالي الهدايا (خارجة)" value={money(outgoing)} sub={num(giftsTotal) + ' هدية'} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />
+              {(salesFilter === 'all' || salesFilter === 'app') && (
+                <StatCard label="إجمالي المبيعات (داخلة)" value={money(incoming)} sub={num(ordersCount) + ' طلب'} tone="bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D]" icon={<Icon name="arrow-down" size={20} />} />
+              )}
+              {(salesFilter === 'all' || salesFilter === 'gifts') && (
+                <StatCard label="إجمالي الهدايا (خارجة)" value={money(outgoing)} sub={num(giftsTotal) + ' هدية'} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />
+              )}
             </div>
 
             {/* ===== آخر 10 طلبات ===== */}
