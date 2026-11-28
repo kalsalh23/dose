@@ -775,6 +775,7 @@ function SalesTab({ token }: { token: string }) {
         )}
       </div>
 
+        {loaded && data ? (
         {/* فلترة طلبات / هدايا */}
         <div className="rounded-2xl bg-white p-3 ring-1 ring-beige">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -782,8 +783,6 @@ function SalesTab({ token }: { token: string }) {
             <FilterPills<SalesFilter> value={salesFilter} options={filterOpts} onChange={setSalesFilter} />
           </div>
         </div>
-        <>
-          <></>
 
           {showExpense && (
             <div className="fixed inset-0 z-[110] grid place-items-center bg-black/50 p-4 backdrop-blur-sm anim-fade">
