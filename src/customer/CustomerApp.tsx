@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { rpc, sb } from '../lib/supabase';
-import type { Ad, CartLine, Catalog, MyData, MyOrder, OrderItem, PopularProduct, Product, Redemption, Session } from '../lib/types';
+import type { Ad, CartLine, Catalog, MyData, MyOrder, OrderItem, PopularProduct, Product, PickedAddition, Redemption, Session } from '../lib/types';
 import { eur, fmtDateTime, fmtDateTimeNum, deviceId, getCurrentLocation, urlBase64ToUint8Array, shopStatus, fmtDateNum } from '../lib/utils';
 import { buildOrderMessage, waChatLink, whatsapp } from '../lib/whatsapp';
 import { Icon, type IconName } from '../components/Icons';
@@ -63,7 +63,9 @@ function useCart() {
 
   const add = useCallback((line: CartLine) => {
     setLines((ls) => {
-      const key = (l: CartLine) => l.product.id + '|' + (l.options || []).join(',');
+      const addKey = (adds: PickedAddition[] | undefined) =>
+        (adds || []).map((a) => `${a.id}:${a.name_ar}:${a.price_cents}:${a.price_mode || 'add'}`).join(';');
+      const key = (l: CartLine) => l.product.id + '|' + (l.options || []).join(',') + '|' + addKey(l.additions);
       const i = ls.findIndex((l) => key(l) === key(line));
       if (i >= 0) {
         const cp = [...ls];
