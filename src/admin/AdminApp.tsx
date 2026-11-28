@@ -683,6 +683,7 @@ function SalesTab({ token }: { token: string }) {
   const [showAllExpenses, setShowAllExpenses] = useState(false);
   const { busy: expBusy, wrap: expWrap } = useAdminAction();
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
+  const [showMoreOrders, setShowMoreOrders] = useState(false);
 
   const todayStr = () => (new Date(Date.now() - new Date().getTimezoneOffset() * 60000)).toISOString().slice(0, 10);
   const dates = (r: SalesRange) => {
@@ -834,7 +835,9 @@ function SalesTab({ token }: { token: string }) {
 
             {/* ===== آخر 10 طلبات ===== */}
             <div className="mt-4">
-              <h3 className="text-sm font-extrabold text-coffee-900 mb-2">آخر 10 طلبات ({periodLabel})</h3>
+              <h3 className="text-sm font-extrabold text-coffee-900 mb-2">
+                آخر {showMoreOrders ? filteredOrders.length : Math.min(10, filteredOrders.length)} طلب ({periodLabel})
+              </h3>
               <div className="rounded-2xl bg-white ring-1 ring-beige overflow-hidden">
                 <table className="w-full text-right text-xs">
                   <thead>
@@ -848,7 +851,7 @@ function SalesTab({ token }: { token: string }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {ordersAll.slice(0, 10).map((o, idx) => (
+                    {filteredOrders.slice(0, showMoreOrders ? filteredOrders.length : 10).map((o, idx) => (
                       <>
                         <tr key={'row-' + o.id} className="border-b border-beige/50 hover:bg-[#FAFAFA] cursor-pointer" onClick={() => setExpandedOrder(expandedOrder === o.id ? null : o.id)}>
                           <td className="p-3 font-mono text-sm font-black text-coffee-900" dir="ltr">{o.order_number}</td>
@@ -896,7 +899,7 @@ function SalesTab({ token }: { token: string }) {
                         )}
                       </>
                     ))}
-                    {ordersAll.length === 0 && (
+                    {filteredOrders.length === 0 && (
                       <tr>
                         <td colSpan={7} className="p-6 text-center text-xs font-bold text-neutral-400">لا توجد طلبات في هذه الفترة</td>
                       </tr>
@@ -904,6 +907,16 @@ function SalesTab({ token }: { token: string }) {
                   </tbody>
                 </table>
               </div>
+              {filteredOrders.length > 10 && !showMoreOrders && (
+                <button onClick={() => setShowMoreOrders(true)} className="mt-3 w-fit mx-auto rounded-full bg-[#EEF2DC] px-4 py-1.5 text-[11px] font-extrabold text-[#5C6B3C] hover:bg-[#E3E9C8]">
+                  عرض المزيد ({filteredOrders.length - 10} طلب إضافي)
+                </button>
+              )}
+              {showMoreOrders && filteredOrders.length > 10 && (
+                <button onClick={() => setShowMoreOrders(false)} className="mt-3 w-fit mx-auto rounded-full bg-[#EEF2DC] px-4 py-1.5 text-[11px] font-extrabold text-[#5C6B3C] hover:bg-[#E3E9C8]">
+                  إظهار أقل (10 طلبات)
+                </button>
+              )}
             </div>
           </>
         ) : (
