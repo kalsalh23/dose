@@ -864,7 +864,7 @@ function SalesTab({ token }: { token: string }) {
                             )}
                           </td>
                           <td className="p-3 text-sm font-bold text-neutral-700">{o.customer_name || '—'}</td>
-                          <td className="p-3 font-bold text-coffee-900">{money(o.total_cents)}</td>
+                          <td className="p-3 font-bold text-coffee-900">{isReward(o) ? 'مجاني 🎁' : money(o.total_cents)}</td>
                           <td className="p-3">
                             <span className={`rounded-full px-2 py-1 text-[10px] font-extrabold ${
                               o.status === 'completed' ? 'bg-emerald-100 text-emerald-700' :
