@@ -8,10 +8,8 @@ begin
     on conflict (key) do update set value = excluded.value;
   end loop;
   if p_settings ? 'points_expire_days' then
-    d := coalesce(nullif(p_settings->>'points_expire_days','')::int, 15);
-    update public.customers
-      set points_expires_at = now() + (d || ' days')::interval
-      where points > 0;
+    -- do not retroactively change expiry of existing points
+    null;
   end if;
   return jsonb_build_object('ok', true);
 end $$;
