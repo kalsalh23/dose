@@ -707,7 +707,7 @@ function SalesTab({ token }: { token: string }) {
 
   useEffect(() => { load(); }, [load]);
 
-  const isReward = (o: any) => !!(o.is_reward || o.is_redemption || o.reward_code || o.promo_type === 'reward' || (o.total_cents === 0 && o.source === 'kiosk'));
+  const isReward = (o: any) => !!(o.is_reward || o.is_redemption || o.reward_code || o.promo_type === 'reward' || Number(o.total_cents) === 0);
   const ordersAll = (data?.orders ?? []) as any[];
 
   const filterOpts: { id: SalesFilter; label: string }[] = [
