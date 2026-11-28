@@ -673,7 +673,7 @@ function SalesTab({ token }: { token: string }) {
   const [to, setTo] = useState<string>('');
   const [data, setData] = useState<any>(null);
   const [loaded, setLoaded] = useState(false);
-  const [salesFilter, setSalesFilter] = useState<SalesFilter>('all');
+  const [salesFilter, setSalesFilter] = useState<SalesFilter>('app');
   const [expenses, setExpenses] = useState<{ id: string; amount_cents: number; name_ar: string; spent_at: string }[]>([]);
   const [showExpense, setShowExpense] = useState(false);
   const [expName, setExpName] = useState('');
@@ -709,8 +709,7 @@ function SalesTab({ token }: { token: string }) {
   const ordersAll = (data?.orders ?? []) as any[];
 
   const filterOpts: { id: SalesFilter; label: string }[] = [
-    { id: 'all', label: 'الكل' },
-    { id: 'app', label: 'طلبات التطبيق' },
+    { id: 'app', label: 'طلبات' },
     { id: 'gifts', label: 'هدايا' },
   ];
   const filterCount = (id: SalesFilter) => ordersAll.filter((o) => {
