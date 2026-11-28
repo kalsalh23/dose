@@ -829,16 +829,29 @@ function SalesTab({ token }: { token: string }) {
               {(salesFilter === 'all' || salesFilter === 'app') && (
                 <StatCard label="إجمالي المبيعات (داخلة)" value={money(incoming)} sub={num(ordersCount) + ' طلب'} tone="bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D]" icon={<Icon name="arrow-down" size={20} />} />
               )}
-              {(salesFilter === 'all' || salesFilter === 'gifts') && (
-                <StatCard label="إجمالي الهدايا (خارجة)" value={money(outgoing)} sub={num(giftsTotal) + ' هدية'} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />
-              )}
             </div>
 
             {/* ===== آخر 10 طلبات ===== */}
             <div className="mt-4">
-              <h3 className="text-sm font-extrabold text-coffee-900 mb-2">
-                آخر {showMoreOrders ? filteredOrders.length : Math.min(10, filteredOrders.length)} طلب ({periodLabel})
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+                <h3 className="text-sm font-extrabold text-coffee-900">
+                  آخر {showMoreOrders ? filteredOrders.length : Math.min(10, filteredOrders.length)} طلب ({periodLabel})
+                </h3>
+                {filteredOrders.length > 10 && (
+                  <div className="flex items-center gap-2">
+                    {!showMoreOrders && (
+                      <button onClick={() => setShowMoreOrders(true)} className="rounded-full bg-[#EEF2DC] px-4 py-1.5 text-[11px] font-extrabold text-[#5C6B3C] hover:bg-[#E3E9C8]">
+                        عرض المزيد ({filteredOrders.length - 10} طلب إضافي)
+                      </button>
+                    )}
+                    {showMoreOrders && (
+                      <button onClick={() => setShowMoreOrders(false)} className="rounded-full bg-[#EEF2DC] px-4 py-1.5 text-[11px] font-extrabold text-[#5C6B3C] hover:bg-[#E3E9C8]">
+                        إظهار أقل (10 طلبات)
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
               <div className="rounded-2xl bg-white ring-1 ring-beige overflow-hidden">
                 <table className="w-full text-right text-xs">
                   <thead>
@@ -908,16 +921,6 @@ function SalesTab({ token }: { token: string }) {
                   </tbody>
                 </table>
               </div>
-              {filteredOrders.length > 10 && !showMoreOrders && (
-                <button onClick={() => setShowMoreOrders(true)} className="mt-3 w-fit mx-auto rounded-full bg-[#EEF2DC] px-4 py-1.5 text-[11px] font-extrabold text-[#5C6B3C] hover:bg-[#E3E9C8]">
-                  عرض المزيد ({filteredOrders.length - 10} طلب إضافي)
-                </button>
-              )}
-              {showMoreOrders && filteredOrders.length > 10 && (
-                <button onClick={() => setShowMoreOrders(false)} className="mt-3 w-fit mx-auto rounded-full bg-[#EEF2DC] px-4 py-1.5 text-[11px] font-extrabold text-[#5C6B3C] hover:bg-[#E3E9C8]">
-                  إظهار أقل (10 طلبات)
-                </button>
-              )}
             </div>
           </>
         ) : (
