@@ -899,12 +899,6 @@ function SalesTab({ token }: { token: string }) {
                   </tbody>
                 </table>
               </div>
-
-              {/* مبالغ الطلبات والهدايا أسفل القائمة */}
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <StatCard label="إجمالي مبالغ الطلبات (الزبائن)" value={money(totalOrdersAmount)} sub={'خلال ' + periodLabel} tone="bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D]" icon={<Icon name="arrow-down" size={20} />} />
-                <StatCard label="إجمالي مبالغ الهدايا (الجرد)" value={money(totalGiftsAmount)} sub={'خلال ' + periodLabel} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />
-              </div>
             </div>
           </>
         ) : (
