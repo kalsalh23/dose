@@ -816,7 +816,7 @@ function SalesTab({ token }: { token: string }) {
             {salesFilter === 'gifts' && <StatCard label="هدايا" value={num(giftsTotal)} sub={money(outgoing)} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />}
           </div>
 
-          </>
+
         ) : (
         <Card className="p-8"><p className="text-center text-xs font-bold text-neutral-400">اختر فترة لعرض التقرير</p></Card>
       )}
