@@ -740,9 +740,10 @@ function SalesTab({ token }: { token: string }) {
   const ordersCount = Number(data?.totals?.orders ?? 0);
   const giftsTotal = Number(data?.totals?.kiosk_rewards ?? 0) + Number(data?.totals?.redemptions ?? 0) + redemptionCost; // هدايا = كيوسك + استبدالات + تكلفة المكافآت للجرد
 
-  /* مبالغ الطلبات والهدايا لعرضها أسفل قائمة الطلبات (وفقًا للفترة المحددة) */
-  const totalOrdersAmount = ordersAll.filter((o) => !isReward(o) && o.source === 'customer').reduce((s, o) => s + Number(o.total_cents || 0), 0);
-  const totalGiftsAmount = outgoing;
+  /* مبالغ الطلبات والهدايا لعرضها أسفل قائمة الطلبات (وفقًا للفترة المحددة)
+     الطلبات التي تُستبدل بكود نقاط تُحتسب ضمن الهدايا في الجرد، ولا تُدرج ضمن طلبات الزبائن */
+  const totalOrdersAmount = filteredOrders.filter((o) => !isReward(o)).reduce((s, o) => s + Number(o.total_cents || 0), 0);
+  const totalGiftsAmount = filteredOrders.filter((o) => isReward(o)).reduce((s, o) => s + Number(o.total_cents || 0), 0) + redemptionCost;
 
   const daily = (data?.daily ?? []) as { day: string; total_cents: number; orders_count: number; out_value?: number }[];
   const maxBar = Math.max(1, ...daily.map((d) => Math.max(Number(d.total_cents) || 0, Number(d.out_value) || 0)));
