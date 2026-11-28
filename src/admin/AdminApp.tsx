@@ -732,11 +732,12 @@ function SalesTab({ token }: { token: string }) {
 
   /* ===== أرقام المحاسبة (كامل الفترة) ===== */
   const incoming = Number(data?.totals?.total ?? 0);            // المبالغ الداخلة = إيراد الطلبات المدفوعة
-  const outgoing = Number(data?.totals?.out_value ?? 0) + Number(data?.totals?.redemption_value ?? 0);        // المبالغ الخارجة = قيمة الهدايا (كيوسك + استبدالات)
+  const redemptionCost = Number(data?.totals?.redemption_cost ?? 0); // تكلفة المكافآت المستبدلة (سعر الجرد)
+  const outgoing = Number(data?.totals?.out_value ?? 0) + Number(data?.totals?.redemption_value ?? 0) + redemptionCost; // المبالغ الخارجة = قيمة الهدايا (كيوسك + استبدالات + تكلفة المكافآت للجرد)
   const expensesTotal = expenses.reduce((s, e) => s + Number(e.amount_cents || 0), 0); // المصاريف المسجّلة
   const net = incoming - outgoing - expensesTotal;             // الصافي بعد الخصم والهدايا والمصاريف
   const ordersCount = Number(data?.totals?.orders ?? 0);
-  const giftsTotal = Number(data?.totals?.kiosk_rewards ?? 0) + Number(data?.totals?.redemptions ?? 0); // هدايا = كيوسك + استبدالات
+  const giftsTotal = Number(data?.totals?.kiosk_rewards ?? 0) + Number(data?.totals?.redemptions ?? 0) + redemptionCost; // هدايا = كيوسك + استبدالات + تكلفة المكافآت للجرد
 
   /* مبالغ الطلبات والهدايا لعرضها أسفل قائمة الطلبات (وفقًا للفترة المحددة) */
   const totalOrdersAmount = ordersAll.filter((o) => !isReward(o) && o.source === 'customer').reduce((s, o) => s + Number(o.total_cents || 0), 0);

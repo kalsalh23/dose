@@ -40,6 +40,10 @@ begin
         'orders', coalesce(sum(x.orders_count), 0),
         'kiosk', coalesce(sum(x.kiosk_orders), 0),
         'kiosk_rewards', coalesce(sum(x.kiosk_reward_orders), 0),
+        'redemption_cost', coalesce((select coalesce(sum(r.price_cents), 0)
+            from public.reward_redemptions rr
+            join public.rewards r on r.id = rr.reward_id
+            where (rr.created_at at time zone 'Asia/Damascus')::date between v_from and v_to), 0),
         'days', count(x.day),
         'avg_per_day', coalesce(round(sum(x.total_cents)::numeric / greatest(count(x.day), 1)), 0)::int,
         'avg_per_order', coalesce(round(sum(x.total_cents)::numeric / greatest(sum(x.orders_count), 1)), 0)::int
