@@ -806,7 +806,7 @@ function SalesTab({ token }: { token: string }) {
           {/* ===== مؤشرات صغيرة ===== */}
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <StatCard label="عدد الطلبات" value={num(ordersCount)} sub={'خلال ' + num(data.totals?.days) + ' يوم'} tone="bg-gradient-to-br from-[#5C6B3C] via-[#4A5A36] to-[#3A4828]" icon={<Icon name="receipt" size={20} />} />
-            <StatCard label="هدايا" value={num(giftsTotal)} sub={money(outgoing)} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />
+            {salesFilter === 'gifts' && <StatCard label="هدايا" value={num(giftsTotal)} sub={money(outgoing)} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />}
           </div>
 
           </>
