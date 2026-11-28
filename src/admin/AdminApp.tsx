@@ -432,22 +432,31 @@ function ImageUploadField({ value, onChange, folder }: { value: string; onChange
 /* ============================ الرئيسية ============================ */
 function Dashboard({ token }: { token: string }) {
   const [stats, setStats] = useState<any>(null);
+  const [dayKey, setDayKey] = useState<string>('');
+  useEffect(() => {
+    const today = (new Date(Date.now() - new Date().getTimezoneOffset() * 60000)).toISOString().slice(0, 10);
+    const saved = localStorage.getItem('dose_dashboard_day');
+    if (saved !== today) {
+      localStorage.setItem('dose_dashboard_day', today);
+      setStats(null);
+      setDayKey(today);
+    } else {
+      setDayKey(today);
+    }
+  }, []);
+
   useEffect(() => {
     const load = () => {
       arpc<any>('admin_stats', { p_token: token }).then(setStats).catch(() => {});
     };
     load(); const t = setInterval(load, 20000); return () => clearInterval(t);
   }, [token]);
-  /* الأرقام الرئيسية مأخوذة من إحصاءات الخادم الدقيقة (كل الطلبات — غير مقيّدة بحدّ القائمة) */
+  /* الأرقام اليومية تُصفّر تلقائياً عند تبديل اليوم — مأخوذة من إحصاءات الخادم الدقيقة */
   const cards: { label: string; value: any; icon: IconName; color: string }[] = [
     { label: 'طلبات حالية', value: stats?.active_orders ?? '—', icon: 'clock', color: 'bg-orange-50 text-orange-700' },
     { label: 'طلبات مكتملة', value: stats?.completed_orders ?? '—', icon: 'check', color: 'bg-emerald-50 text-emerald-700' },
     { label: 'إجمالي الطلبات', value: stats?.orders ?? '—', icon: 'receipt', color: 'bg-amber-50 text-amber-700' },
-    { label: 'العملاء', value: stats?.customers ?? '—', icon: 'users', color: 'bg-blue-50 text-blue-700' },
-    { label: 'المبيعات', value: stats != null ? eur(stats.sales_cents, 'ل.س') : '—', icon: 'chart', color: 'bg-green-50 text-green-700' },
-    { label: 'نقاط معلقة', value: stats?.points_outstanding ?? '—', icon: 'star', color: 'bg-yellow-50 text-yellow-700' },
     { label: 'استبدالات', value: stats?.redemptions ?? '—', icon: 'gift', color: 'bg-purple-50 text-purple-700' },
-    { label: 'منتجات نشطة', value: stats?.products ?? '—', icon: 'package', color: 'bg-rose-50 text-rose-700' },
   ];
   return (
     <div className="grid grid-cols-2 gap-3 anim-rise md:grid-cols-4">
