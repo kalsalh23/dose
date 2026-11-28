@@ -776,45 +776,50 @@ function SalesTab({ token }: { token: string }) {
       </div>
 
         {loaded && data ? (
-        <div className="rounded-2xl bg-white p-3 ring-1 ring-beige">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-black text-neutral-500">الفلترة:</span>
-            <FilterPills<SalesFilter> value={salesFilter} options={filterOpts} onChange={setSalesFilter} />
-          </div>
-        </div>
-
-          {showExpense && (
-            <div className="fixed inset-0 z-[110] grid place-items-center bg-black/50 p-4 backdrop-blur-sm anim-fade">
-              <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl anim-pop">
-                <h3 className="text-base font-extrabold text-coffee-900">إضافة مصروف</h3>
-                <div className="mt-4 space-y-3">
-                  <Field label="اسم المصروف"><input className={inputCls} value={expName} onChange={(e) => setExpName(e.target.value)} placeholder="مثال: إيجار، كهرباء، رواتب" /></Field>
-                  <Field label="المبلغ (ل.س)"><input type="number" min="0" className={inputCls} value={expAmount} onChange={(e) => setExpAmount(e.target.value)} placeholder="0" /></Field>
-                  <Field label="التاريخ (اختياري)"><input type="date" className={inputCls} dir="ltr" value={expDate} onChange={(e) => setExpDate(e.target.value)} /></Field>
-                </div>
-                {expErr && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-[11px] font-bold leading-relaxed text-red-600">{expErr}</p>}
-                <div className="mt-5 grid grid-cols-2 gap-3">
-                  <button disabled={expBusy} onClick={() => expWrap(async () => {
-                    const amt = Number(expAmount);
-                    if (!expAmount || isNaN(amt) || amt <= 0) { setExpErr('أدخل مبلغاً صحيحاً أكبر من صفر'); return; }
-                    setExpErr('');
-                    await arpc('admin_add_expense', { p_token: token, p_amount_cents: Math.round(amt * 100), p_name: expName.trim(), p_date: expDate || null });
-                    setShowExpense(false);
-                    load();
-                  })} className="rounded-2xl bg-gradient-to-l from-[#C4482E] to-[#8F2F1C] py-3 text-sm font-extrabold text-white disabled:opacity-50">حفظ</button>
-                  <button onClick={() => setShowExpense(false)} className="rounded-2xl bg-neutral-100 py-3 text-sm font-extrabold text-neutral-600">إلغاء</button>
-                </div>
+          <>
+            {/* فلترة طلبات / هدايا */}
+            <div className="rounded-2xl bg-white p-3 ring-1 ring-beige">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-black text-neutral-500">الفلترة:</span>
+                <FilterPills<SalesFilter> value={salesFilter} options={filterOpts} onChange={setSalesFilter} />
               </div>
             </div>
-          )}
 
-          {/* ===== مؤشرات صغيرة ===== */}
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <StatCard label="عدد الطلبات" value={num(ordersCount)} sub={'خلال ' + num(data.totals?.days) + ' يوم'} tone="bg-gradient-to-br from-[#5C6B3C] via-[#4A5A36] to-[#3A4828]" icon={<Icon name="receipt" size={20} />} />
-            {salesFilter === 'gifts' && <StatCard label="هدايا" value={num(giftsTotal)} sub={money(outgoing)} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />}
-          </div>
+            {showExpense && (
+              <div className="fixed inset-0 z-[110] grid place-items-center bg-black/50 p-4 backdrop-blur-sm anim-fade">
+                <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl anim-pop">
+                  <h3 className="text-base font-extrabold text-coffee-900">إضافة مصروف</h3>
+                  <div className="mt-4 space-y-3">
+                    <Field label="اسم المصروف"><input className={inputCls} value={expName} onChange={(e) => setExpName(e.target.value)} placeholder="مثال: إيجار، كهرباء، رواتب" /></Field>
+                    <Field label="المبلغ (ل.س)"><input type="number" min="0" className={inputCls} value={expAmount} onChange={(e) => setExpAmount(e.target.value)} placeholder="0" /></Field>
+                    <Field label="التاريخ (اختياري)"><input type="date" className={inputCls} dir="ltr" value={expDate} onChange={(e) => setExpDate(e.target.value)} /></Field>
+                  </div>
+                  {expErr && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-[11px] font-bold leading-relaxed text-red-600">{expErr}</p>}
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    <button disabled={expBusy} onClick={() => expWrap(async () => {
+                      const amt = Number(expAmount);
+                      if (!expAmount || isNaN(amt) || amt <= 0) { setExpErr('أدخل مبلغاً صحيحاً أكبر من صفر'); return; }
+                      setExpErr('');
+                      await arpc('admin_add_expense', { p_token: token, p_amount_cents: Math.round(amt * 100), p_name: expName.trim(), p_date: expDate || null });
+                      setShowExpense(false);
+                      load();
+                    })} className="rounded-2xl bg-gradient-to-l from-[#C4482E] to-[#8F2F1C] py-3 text-sm font-extrabold text-white disabled:opacity-50">حفظ</button>
+                    <button onClick={() => setShowExpense(false)} className="rounded-2xl bg-neutral-100 py-3 text-sm font-extrabold text-neutral-600">إلغاء</button>
+                  </div>
+                </div>
+              </div>
+            )}
 
+            {/* ===== مؤشرات صغيرة ===== */}
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <StatCard label="عدد الطلبات" value={num(ordersCount)} sub={'خلال ' + num(data.totals?.days) + ' يوم'} tone="bg-gradient-to-br from-[#5C6B3C] via-[#4A5A36] to-[#3A4828]" icon={<Icon name="receipt" size={20} />} />
+              {salesFilter === 'gifts' && <StatCard label="هدايا" value={num(giftsTotal)} sub={money(outgoing)} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />}
+            </div>
 
+            <p className="rounded-xl bg-[#EEF2DC] px-3 py-2 text-[10.5px] font-bold leading-relaxed text-[#77825E]">
+              «المبالغ الداخلة» = إيراد الطلبات المدفوعة، و«المبالغ الخارجة» = قيمة مشروبات/حلويات الطلبات المجانية (المكافآت + الاستبدالات) تُحسب بسعر المنيو، و«المصروفات» = ما صرفه صاحب المحل خلال الفترة، والصافي = الدخل − الخارج − المصاريف. الطلبات المُسلَّمة تُحذف من التفاصيل بعد يوم، لكن تبقى مبالغها في الإجماليات.
+            </p>
+          </>
         ) : (
         <Card className="p-8"><p className="text-center text-xs font-bold text-neutral-400">اختر فترة لعرض التقرير</p></Card>
       )}
