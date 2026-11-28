@@ -72,7 +72,11 @@ begin
     ) y),
     'orders', (select coalesce(jsonb_agg(z order by z.created_at desc), '[]'::jsonb) from (
       select o.id, o.order_number, o.source, o.total_cents, o.status,
-             o.created_at, o.customer_name, o.customer_phone
+             o.created_at, o.customer_name, o.customer_phone,
+             (select coalesce(jsonb_agg(jsonb_build_object(
+                'name_ar', i.name_ar, 'qty', i.qty, 'unit_price_cents', i.unit_price_cents,
+                'options', i.options, 'additions', i.additions)), '[]'::jsonb)
+              from public.order_items i where i.order_id = o.id) as items
       from public.orders o
       where o.status in ('ready', 'completed')
         and (coalesce(o.completed_at, o.created_at) at time zone 'Asia/Damascus')::date between v_from and v_to

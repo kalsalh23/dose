@@ -16,7 +16,7 @@ returns jsonb language sql stable security definer set search_path = public as $
                sum(i.qty)::int as sold_qty
         from public.order_items i
         join public.orders o on o.id = i.order_id and o.status <> 'cancelled'
-        join public.products p on p.id = i.product_id and p.is_active
+        join public.products p on p.id = i.product_id and p.is_active and p.is_available <> false
         group by p.id, p.name_ar, p.name_en, p.price_cents, p.sale_price_cents, p.points, p.image_url
         order by sold_qty desc, p.id
         limit 6) x),
@@ -25,7 +25,7 @@ returns jsonb language sql stable security definer set search_path = public as $
                count(distinct o.id)::int as order_count
         from public.order_items i
         join public.orders o on o.id = i.order_id and o.status <> 'cancelled'
-        join public.products p on p.id = i.product_id and p.is_active
+        join public.products p on p.id = i.product_id and p.is_active and p.is_available <> false
         group by p.id, p.name_ar, p.name_en, p.price_cents, p.sale_price_cents, p.points, p.image_url
         order by order_count desc, p.id
         limit 6) x),

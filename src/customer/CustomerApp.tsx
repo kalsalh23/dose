@@ -454,7 +454,7 @@ function Home({ catalog, openProduct, ads, onOpenAd, selectedCat, onSelectCat, o
   })();
   const promoCode = catalog?.settings?.promo_code;
   const promoDisc = catalog?.settings?.promo_discount;
-  const mostOrdered = catalog?.most_ordered ?? [];
+  const mostOrdered = (catalog?.most_ordered ?? []).filter((p: any) => p.is_available !== false);
   const items = (catalog?.categories ?? []);
   /* اسم المنتج/الفئة المستهدف بكود الخصم */
   const promoScope = catalog?.settings?.promo_scope ?? 'all';

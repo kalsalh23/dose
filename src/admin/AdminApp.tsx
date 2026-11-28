@@ -682,6 +682,7 @@ function SalesTab({ token }: { token: string }) {
   const [expErr, setExpErr] = useState('');
   const [showAllExpenses, setShowAllExpenses] = useState(false);
   const { busy: expBusy, wrap: expWrap } = useAdminAction();
+  const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
 
   const todayStr = () => (new Date(Date.now() - new Date().getTimezoneOffset() * 60000)).toISOString().slice(0, 10);
   const dates = (r: SalesRange) => {
@@ -736,6 +737,10 @@ function SalesTab({ token }: { token: string }) {
   const net = incoming - outgoing - expensesTotal;             // الصافي بعد الخصم والهدايا والمصاريف
   const ordersCount = Number(data?.totals?.orders ?? 0);
   const giftsTotal = Number(data?.totals?.kiosk_rewards ?? 0) + Number(data?.totals?.redemptions ?? 0); // هدايا = كيوسك + استبدالات
+
+  /* مبالغ الطلبات والهدايا لعرضها أسفل قائمة الطلبات (وفقًا للفترة المحددة) */
+  const totalOrdersAmount = ordersAll.filter((o) => !isReward(o) && o.source === 'customer').reduce((s, o) => s + Number(o.total_cents || 0), 0);
+  const totalGiftsAmount = outgoing;
 
   const daily = (data?.daily ?? []) as { day: string; total_cents: number; orders_count: number; out_value?: number }[];
   const maxBar = Math.max(1, ...daily.map((d) => Math.max(Number(d.total_cents) || 0, Number(d.out_value) || 0)));
@@ -814,6 +819,94 @@ function SalesTab({ token }: { token: string }) {
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <StatCard label="عدد الطلبات" value={num(ordersCount)} sub={'خلال ' + num(data.totals?.days) + ' يوم'} tone="bg-gradient-to-br from-[#5C6B3C] via-[#4A5A36] to-[#3A4828]" icon={<Icon name="receipt" size={20} />} />
               {salesFilter === 'gifts' && <StatCard label="هدايا" value={num(giftsTotal)} sub={money(outgoing)} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />}
+            </div>
+
+            {/* ===== إجماليات مالية ===== */}
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 mt-3">
+              <StatCard label="إجمالي المبيعات (داخلة)" value={money(incoming)} sub={num(ordersCount) + ' طلب'} tone="bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D]" icon={<Icon name="arrow-down" size={20} />} />
+              <StatCard label="إجمالي الهدايا (خارجة)" value={money(outgoing)} sub={num(giftsTotal) + ' هدية'} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />
+              <StatCard label="المصاريف" value={money(expensesTotal)} tone="bg-gradient-to-br from-[#EF4444] via-[#DC2626] to-[#B91C1C]" icon={<Icon name="minus-circle" size={20} />} />
+              <StatCard label="الصافي" value={money(net)} tone={net >= 0 ? 'bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D]' : 'bg-gradient-to-br from-[#EF4444] via-[#DC2626] to-[#B91C1C]'} icon={<Icon name="calculator" size={20} />} />
+            </div>
+
+            {/* ===== آخر 10 طلبات ===== */}
+            <div className="mt-4">
+              <h3 className="text-sm font-extrabold text-coffee-900 mb-2">آخر 10 طلبات ({periodLabel})</h3>
+              <div className="rounded-2xl bg-white ring-1 ring-beige overflow-hidden">
+                <table className="w-full text-right text-xs">
+                  <thead>
+                    <tr className="border-b border-beige text-neutral-400">
+                      <th className="p-3 font-extrabold">#</th>
+                      <th className="p-3 font-extrabold">النوع</th>
+                      <th className="p-3 font-extrabold">العميل</th>
+                      <th className="p-3 font-extrabold">المبلغ</th>
+                      <th className="p-3 font-extrabold">الحالة</th>
+                      <th className="p-3 font-extrabold">الوقت</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ordersAll.slice(0, 10).map((o, idx) => (
+                      <>
+                        <tr key={'row-' + o.id} className="border-b border-beige/50 hover:bg-[#FAFAFA] cursor-pointer" onClick={() => setExpandedOrder(expandedOrder === o.id ? null : o.id)}>
+                          <td className="p-3 font-mono text-sm font-black text-coffee-900" dir="ltr">{o.order_number}</td>
+                          <td className="p-3">
+                            {isReward(o) ? (
+                              <span className="rounded-full bg-[#EDE7FF] px-2 py-0.5 text-[10px] font-black text-[#6D28D9]">🎁 هدية</span>
+                            ) : (
+                              <span className="rounded-full bg-[#E3E9C8] px-2 py-0.5 text-[10px] font-black text-[#4A5A36]">طلب</span>
+                            )}
+                          </td>
+                          <td className="p-3 text-sm font-bold text-neutral-700">{o.customer_name || '—'}</td>
+                          <td className="p-3 font-bold text-coffee-900">{money(o.total_cents)}</td>
+                          <td className="p-3">
+                            <span className={`rounded-full px-2 py-1 text-[10px] font-extrabold ${
+                              o.status === 'completed' ? 'bg-emerald-100 text-emerald-700' :
+                              o.status === 'cancelled' ? 'bg-red-50 text-red-500' :
+                              o.status === 'ready' ? 'bg-blue-50 text-blue-700' :
+                              'bg-amber-50 text-amber-700'
+                            }`}>
+                              {o.status === 'completed' ? 'مكتمل' :
+                               o.status === 'cancelled' ? 'ملغي' :
+                               o.status === 'ready' ? 'جاهز' : 'قيد التحضير'}
+                            </span>
+                          </td>
+                          <td className="p-3 text-[10px] font-bold text-neutral-500" dir="ltr">
+                            {new Date(o.created_at).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}
+                          </td>
+                          <td className="p-3 text-[10px]">
+                            {expandedOrder === o.id ? <span className="text-[#26301C]">▲ إخفاء التفاصيل</span> : <span className="text-neutral-400">▼ عرض التفاصيل</span>}
+                          </td>
+                        </tr>
+                        {expandedOrder === o.id && (
+                          <tr key={'det-' + o.id} className="bg-[#FAFAFA]">
+                            <td colSpan={7} className="p-3">
+                              <div className="flex flex-wrap gap-2 text-[10px]">
+                                {(o.items ?? []).map((it: any, i: number) => (
+                                  <span key={i} className="inline-block rounded-lg bg-[#E3E9C8]/50 px-2 py-1 font-bold text-[#7A5A22] border border-[#D5DEB4]/50">
+                                    {it.name_ar} × {it.qty}
+                                  </span>
+                                ))}
+                                {(o.items ?? []).length === 0 && <span className="text-neutral-400">بدون أصناف مفصّلة</span>}
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </>
+                    ))}
+                    {ordersAll.length === 0 && (
+                      <tr>
+                        <td colSpan={7} className="p-6 text-center text-xs font-bold text-neutral-400">لا توجد طلبات في هذه الفترة</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* مبالغ الطلبات والهدايا أسفل القائمة */}
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <StatCard label="إجمالي مبالغ الطلبات (الزبائن)" value={money(totalOrdersAmount)} sub={'خلال ' + periodLabel} tone="bg-gradient-to-br from-[#22C55E] via-[#16A34A] to-[#15803D]" icon={<Icon name="arrow-down" size={20} />} />
+                <StatCard label="إجمالي مبالغ الهدايا (الجرد)" value={money(totalGiftsAmount)} sub={'خلال ' + periodLabel} tone="bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#5B21B6]" icon={<Icon name="gift" size={20} />} />
+              </div>
             </div>
           </>
         ) : (
@@ -1021,7 +1114,7 @@ function CustomersTab({ token }: { token: string }) {
 }
 
 /* ============================ المكافآت ============================ */
-const EMPTY_REWARD = { id: 0, name_ar: '', name_en: '', image_url: '/img/latte.jpg', points_cost: 50, is_active: true, sort_order: 0, expires_at: '', redemption_days: '' };
+const EMPTY_REWARD = { id: 0, name_ar: '', name_en: '', image_url: '/img/latte.jpg', points_cost: 50, is_active: true, sort_order: 0, expires_at: '', redemption_days: '', price_cents: 0 };
 /* ============================ الفئات ============================ */
 const EMPTY_CATEGORY = { id: 0, name_ar: '', emoji: '☕', image_url: '', sort_order: 0 };
 function CategoriesTab({ token }: { token: string }) {
@@ -1282,6 +1375,9 @@ function RewardsTab({ token }: { token: string }) {
             <img src={r.image_url} alt="" className="h-28 w-full rounded-2xl object-cover" />
             <p className="mt-2 text-sm font-extrabold text-coffee-900">{r.name_ar}</p>
             <p className="mt-2 text-xs font-extrabold text-gold-deep">⭐ {r.points_cost} نقطة</p>
+            {r.price_cents > 0 && (
+              <p className="mt-1 text-xs font-bold text-neutral-500">سعر الجرد: {eur(r.price_cents, 'ل.س')}</p>
+            )}
             <div className="mt-1 flex flex-wrap items-center gap-1">
               <span className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold ${r.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-neutral-200 text-neutral-500'}`}>
                 {r.is_active ? 'نشطة' : 'موقوفة'}
@@ -1342,6 +1438,10 @@ function RewardsTab({ token }: { token: string }) {
             <div className="mt-4 space-y-3">
               <Field label="الاسم"><input className={inputCls} value={edit.name_ar} onChange={(e) => setEdit({ ...edit, name_ar: e.target.value })} /></Field>
               <Field label="النقاط المطلوبة"><input type="number" className={inputCls} value={edit.points_cost} onChange={(e) => setEdit({ ...edit, points_cost: +e.target.value })} /></Field>
+              <Field label="سعر الجرد (ل.س) — لا يظهر للزبون">
+                <input type="number" min="0" className={inputCls} value={edit.price_cents ?? 0} onChange={(e) => setEdit({ ...edit, price_cents: +e.target.value })} placeholder="0" />
+              </Field>
+              <p className="text-[10px] font-bold text-neutral-400">سعر المكافأة لأغراض الجرد والمحاسبة فقط — لا يظهر للزبون</p>
               <Field label="عدد أيام الاستبدال">
                 <input type="number" min="0" className={inputCls} value={edit.redemption_days ?? ''} onChange={(e) => setEdit({ ...edit, redemption_days: e.target.value })} placeholder="مثال: 7" />
               </Field>
