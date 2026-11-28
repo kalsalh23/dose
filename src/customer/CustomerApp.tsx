@@ -62,7 +62,16 @@ function useCart() {
   useEffect(() => { localStorage.setItem(CART_KEY, JSON.stringify(lines)); }, [lines]);
 
   const add = useCallback((line: CartLine) => {
-    setLines((ls) => [...ls, line]);
+    setLines((ls) => {
+      const key = (l: CartLine) => l.product.id + '|' + (l.options || []).join(',');
+      const i = ls.findIndex((l) => key(l) === key(line));
+      if (i >= 0) {
+        const cp = [...ls];
+        cp[i] = { ...cp[i], qty: Math.min(50, cp[i].qty + line.qty) };
+        return cp;
+      }
+      return [...ls, line];
+    });
   }, []);
 
   const setQty = useCallback((idx: number, qty: number) => {
