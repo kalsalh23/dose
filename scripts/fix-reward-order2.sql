@@ -91,7 +91,7 @@ begin
   if v_count > 50 then raise exception 'invalid_order'; end if;
 
   if v_reward then
-    v_total := 0; v_free := true;
+    v_total := 0; v_points := 0; v_free := true;
   elsif v_promo_pct > 0 then
     if psc in ('product','category') and v_promo_subtotal = 0 then raise exception 'code_not_applicable'; end if;
     v_total := v_total - round(v_promo_subtotal * v_promo_pct / 100.0)::int;
