@@ -570,11 +570,11 @@ const { busy, wrap } = useAdminAction();
       {filteredOrders.map((o) => {
         const rewardOrder = o.is_reward === true || o.reward_code != null || Number(o.total_cents) === 0;
         return (
-        <Card key={o.id} className={rewardOrder ? '!ring-2 !ring-[#7C3AED] !bg-[#F7F2FF]' : (o.status === 'completed' || o.status === 'ready') ? '!ring-2 !ring-emerald-400 !bg-emerald-50/70' : o.status === 'pending' ? '!ring-2 !ring-amber-400 !bg-amber-50/60 animate-pulse-slow' : ''}>
+        <Card key={o.id} className={rewardOrder ? '!ring-2 !ring-[#EAC98F] !bg-[#FFF9EC]' : (o.status === 'completed' || o.status === 'ready') ? '!ring-2 !ring-emerald-400 !bg-emerald-50/70' : o.status === 'pending' ? '!ring-2 !ring-amber-400 !bg-amber-50/60 animate-pulse-slow' : ''}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="text-sm font-black text-coffee-900">#{o.order_number}</span>
-              {rewardOrder && <span className="ms-2 rounded-full bg-[#EDE7FF] px-2.5 py-1 text-[10px] font-black text-[#6D28D9]">🎁 مكافأة</span>}
+              {rewardOrder && <span className="ms-2 rounded-full bg-[#D9B171] px-2.5 py-1 text-[10px] font-black text-white">🎁 مكافأة</span>}
               {o.status === 'pending' && <span className="ms-2 rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-black text-amber-950">جديد — بانتظار المعالجة</span>}
               <span className={`ms-2 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${statusChip(o.status)}`}>{statusLabel(o.status)}</span>
               {o.points_awarded && <span className="ms-1 rounded-full bg-green-50 px-2 py-1 text-[10px] font-extrabold text-green-700">⭐ منحت</span>}
