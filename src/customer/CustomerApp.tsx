@@ -580,33 +580,36 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
   return (
     <div className="anim-rise">
       {/* الهيرو */}
-      <div className='relative overflow-hidden rounded-[1.8rem] p-5 text-white shadow-xl shadow-[#26301C]/40'>
-        {/* شرائح متداخلة — انتقال تلاشٍ ناعم بين الصور */}
-        {heroSlides.map((s, i) => (
-          <img key={s.key} src={s.image} alt='' decoding='async'
-            className='hero-kenburns absolute inset-0 size-full object-cover transition-opacity duration-700 ease-in-out'
-            style={{ opacity: i === heroCur ? 1 : 0 }} />
-        ))}
-        <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
-        <div className='pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-white/5 blur-2xl' />
-
-        <div className='relative'>
-          <span className='rounded-full bg-white/10 px-3 py-1 text-[10px] font-black text-[#C9D3A8]'>{heroSlide.badge}</span>
-          <h2 className='mt-2.5 whitespace-pre-line text-[22px] font-black leading-snug'>{heroSlide.title}</h2>
-          <p className='mt-1.5 text-[11px] font-medium text-white/80'>{heroSlide.desc}</p>
-          <div className='mt-4 flex items-end justify-between gap-2'>
-            {promoCode && promoDisc ? (
-                <div className='rounded-xl border-2 border-dashed border-[#C9D3A8]/80 bg-[#26301C]/70 px-2.5 py-1.5 text-center backdrop-blur-sm'>
-                <p className='text-[8.5px] font-bold text-[#C9D3A8]'>كود خصم {promoDisc}%</p>
-                <p className='font-mono text-[13px] font-black tracking-widest' dir='ltr'>{promoCode}</p>
-                {promoTargetName && <p className='mt-0.5 max-w-[9rem] truncate text-[8.5px] font-extrabold text-[#EAC98F]'>{promoTargetName}</p>}
+      <div className='relative overflow-hidden rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
+        {/* حاوية الشرائح — انزلاق أفقي سحابي */}
+        <div className='flex transition-transform duration-700 ease-in-out'
+          style={{ transform: `translateX(-${heroCur * 100}%)` }}>
+          {heroSlides.map((s) => (
+            <div key={s.key} className='relative w-full flex-none p-5'>
+              <img src={s.image} alt='' decoding='async'
+                className='hero-kenburns absolute inset-0 size-full object-cover' />
+              <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
+              <div className='pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-white/5 blur-2xl' />
+              <div className='relative'>
+                <span className='rounded-full bg-white/10 px-3 py-1 text-[10px] font-black text-[#C9D3A8]'>{s.badge}</span>
+                <h2 className='mt-2.5 whitespace-pre-line text-[22px] font-black leading-snug'>{s.title}</h2>
+                <p className='mt-1.5 text-[11px] font-medium text-white/80'>{s.desc}</p>
+                <div className='mt-4 flex items-end justify-between gap-2'>
+                  {promoCode && promoDisc ? (
+                      <div className='rounded-xl border-2 border-dashed border-[#C9D3A8]/80 bg-[#26301C]/70 px-2.5 py-1.5 text-center backdrop-blur-sm'>
+                      <p className='text-[8.5px] font-bold text-[#C9D3A8]'>كود خصم {promoDisc}%</p>
+                      <p className='font-mono text-[13px] font-black tracking-widest' dir='ltr'>{promoCode}</p>
+                      {promoTargetName && <p className='mt-0.5 max-w-[9rem] truncate text-[8.5px] font-extrabold text-[#EAC98F]'>{promoTargetName}</p>}
+                      </div>
+                  ) : <span />}
+                  <button onClick={scrollToMenu}
+                  className='flex items-center gap-1.5 rounded-full bg-[#C9D3A8] px-4 py-2.5 text-[13px] font-black text-[#26301C] shadow-lg transition active:scale-95'>
+                  اطلب الآن <Icon name="plus" size={14} strokeWidth={3} />
+                </button>
                 </div>
-            ) : <span />}
-            <button onClick={scrollToMenu}
-            className='flex items-center gap-1.5 rounded-full bg-[#C9D3A8] px-4 py-2.5 text-[13px] font-black text-[#26301C] shadow-lg transition active:scale-95'>
-            اطلب الآن <Icon name="plus" size={14} strokeWidth={3} />
-          </button>
-          </div>
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* نقاط التنقل أسفل الهيرو */}
