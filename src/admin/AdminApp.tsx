@@ -111,6 +111,7 @@ export default function AdminApp() {
   /* المراقبة المستمرة — تعمل على كل التبويبات ولا تتوقف */
   const seenRef = useRef<Set<number>>(new Set(JSON.parse(localStorage.getItem('dose_seen_orders') || '[]')));
   const firstScan = useRef(true);
+  const lastSentOrderRef = useRef<number | null>(null);
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
   /* عداد الطلبات الجديدة لأيقونة الإشعارات — يزيد عند وصول طلب ويقل عند إكماله */
   const [newOrdersCount, setNewOrdersCount] = useState(0);
@@ -163,17 +164,29 @@ export default function AdminApp() {
         if (!Array.isArray(rows) || stopped) return;
         const fresh = rows.filter((o) => o.status === 'pending' && !seenRef.current.has(o.order_number));
         if (fresh.length > 0 && !firstScan.current) {
+          const o = fresh[0];
+          /* منع إرسال نفس الإشعار أكثر من مرة لنفس الطلب خلال 30 ثانية */
+          if (lastSentOrderRef.current === o.id) {
+            seenRef.current.add(o.order_number);
+            setNewOrdersCount(rows.filter((o) => o.status === 'pending').length);
+            rows.forEach((ord) => seenRef.current.add(ord.order_number));
+            localStorage.setItem('dose_seen_orders', JSON.stringify([...seenRef.current].slice(-500)));
+            return;
+          }
+          lastSentOrderRef.current = o.id;
+          /* مسح القفل بعد 30 ثانية للسماح بإشعارات جديدة لنفس الطلب إن تكررت */
+          setTimeout(() => { if (lastSentOrderRef.current === o.id) lastSentOrderRef.current = null; }, 30000);
           beep();
           setBellShake(Date.now());
-          const o = fresh[0];
           setAlertMsg('🔔 طلب جديد #' + o.order_number + ' — ' + o.customer_name + ' (' + eur(o.total_cents) + ')');
           setTimeout(() => setAlertMsg(null), 7000);
-          /* إشعار خارجي (Push) لكل أجهزة لوحة الإدارة */
+          /* إشعار خارجي (Push) لكل أجهزة لوحة الإدارة — مع tag للتجنب التكرار على الآيفون */
           fetch('https://mqstsxuscqbxnyejhixk.supabase.co/functions/v1/push', {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain' },
             body: JSON.stringify({
               admin: true,
+              tag: 'order-' + o.id,
               title: '🔔 طلب جديد #' + o.order_number,
               body: o.customer_name + ' — ' + eur(o.total_cents) + ' (' + (o.fulfillment_type === 'delivery' ? 'توصيل' : 'استلام') + ')',
             }),
@@ -186,6 +199,7 @@ export default function AdminApp() {
               });
             }
           } catch {}
+          seenRef.current.add(o.order_number);
         }
         setNewOrdersCount(rows.filter((o) => o.status === 'pending').length);
         rows.forEach((o) => seenRef.current.add(o.order_number));
