@@ -8,10 +8,25 @@ webpush.setVapidDetails('mailto:cafe@dose.app', PUB, PRIV);
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const SR_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+
 Deno.serve(async (req) => {
-  if (req.method !== 'POST') return new Response('method', { status: 405 });
+  // preflight
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return json({ error: 'method' }, 405);
+
   const { customer_id, all, admin, title, body } = await req.json().catch(() => ({} as any));
-  if (!title) return new Response('bad request', { status: 400 });
+  if (!title) return json({ error: 'bad request' }, 400);
 
   // الإدارة: أجهزة لوحة التحكم | الجماعي: كل أجهزة الزبائن | الفردي: أجهزة عميل محدد
   const url = admin
@@ -21,7 +36,7 @@ Deno.serve(async (req) => {
     : `${SB_URL}/rest/v1/device_tokens?customer_id=eq.${customer_id}&select=token&is_admin=eq.false`;
   const res = await fetch(url, { headers: { apikey: SR_KEY, Authorization: `Bearer ${SR_KEY}` } });
   const rows = await res.json().catch(() => []);
-  if (!Array.isArray(rows) || rows.length === 0) return Response.json({ sent: 0 });
+  if (!Array.isArray(rows) || rows.length === 0) return json({ sent: 0 });
 
   let sent = 0;
   const dead: string[] = [];
@@ -41,5 +56,5 @@ Deno.serve(async (req) => {
     }).catch(() => {});
   }
 
-  return Response.json({ sent });
+  return json({ sent });
 });
