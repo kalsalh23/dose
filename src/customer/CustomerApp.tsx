@@ -571,14 +571,8 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
   }, [heroActive, heroTitle, heroSubtitle, heroBadge, heroImage, ads]);
 
   const [heroIdx, setHeroIdx] = useState(0);
-  const heroTrackRef = useRef<HTMLDivElement>(null);
   /* إعادة ضبط الفهرس عند تغيّر عدد الشرائح */
   useEffect(() => { setHeroIdx(0); }, [heroSlides.length]);
-  /* التمرير إلى الشريحة الحالية عند تغيّر الفهرس */
-  useEffect(() => {
-    const el = heroTrackRef.current;
-    if (el) el.scrollTo({ left: heroIdx * el.clientWidth, behavior: 'smooth' });
-  }, [heroIdx]);
   /* تبديل تلقائي كل 10 ثوانٍ */
   useEffect(() => {
     if (heroSlides.length <= 1) return;
@@ -599,34 +593,47 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
     <div className="anim-rise">
       {/* الهيرو */}
       <div className='relative overflow-hidden rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
-        {/* حاوية الشرائح — تمرير أفقي سحابي مع snap */}
-        <div ref={heroTrackRef} className='no-scrollbar flex snap-x snap-mandatory overflow-x-auto'>
-          {heroSlides.map((s) => (
-            <div key={s.key} className='relative w-full flex-none snap-center p-5'>
-              <img src={s.image} alt='' decoding='async'
-                className='hero-kenburns absolute inset-0 size-full object-cover' />
-              <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
-              <div className='pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-white/5 blur-2xl' />
-              <div className='relative'>
-                <span className='rounded-full bg-white/10 px-3 py-1 text-[10px] font-black text-[#C9D3A8]'>{s.badge}</span>
-                <h2 className='mt-2.5 whitespace-pre-line text-[22px] font-black leading-snug'>{s.title}</h2>
-                <p className='mt-1.5 text-[11px] font-medium text-white/80'>{s.desc}</p>
-                <div className='mt-4 flex items-end justify-between gap-2'>
-                  {promoCode && promoDisc ? (
-                      <div className='rounded-xl border-2 border-dashed border-[#C9D3A8]/80 bg-[#26301C]/70 px-2.5 py-1.5 text-center backdrop-blur-sm'>
-                      <p className='text-[8.5px] font-bold text-[#C9D3A8]'>كود خصم {promoDisc}%</p>
-                      <p className='font-mono text-[13px] font-black tracking-widest' dir='ltr'>{promoCode}</p>
-                      {promoTargetName && <p className='mt-0.5 max-w-[9rem] truncate text-[8.5px] font-extrabold text-[#EAC98F]'>{promoTargetName}</p>}
-                      </div>
-                  ) : <span />}
-                  <button onClick={scrollToMenu}
-                  className='flex items-center gap-1.5 rounded-full bg-[#C9D3A8] px-4 py-2.5 text-[13px] font-black text-[#26301C] shadow-lg transition active:scale-95'>
-                  اطلب الآن <Icon name="plus" size={14} strokeWidth={3} />
-                </button>
+        {/* حاوية الشرائح — تأثير فتح دفتر كتاب (تقليب صفحات) */}
+        <div className='relative' style={{ perspective: '1400px' }}>
+          {heroSlides.map((s, i) => {
+            const active = i === heroCur;
+            return (
+              <div key={s.key}
+                className={active ? 'relative p-5' : 'absolute inset-0 p-5'}
+                style={{
+                  transform: active ? 'rotateY(0deg)' : 'rotateY(-180deg)',
+                  transformOrigin: 'left center',
+                  backfaceVisibility: 'hidden',
+                  transition: 'transform 0.7s ease-in-out, opacity 0.7s ease-in-out',
+                  opacity: active ? 1 : 0,
+                  zIndex: active ? 2 : 1,
+                  pointerEvents: active ? 'auto' : 'none',
+                }}>
+                <img src={s.image} alt='' decoding='async'
+                  className='hero-kenburns absolute inset-0 size-full object-cover' />
+                <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
+                <div className='pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-white/5 blur-2xl' />
+                <div className='relative'>
+                  <span className='rounded-full bg-white/10 px-3 py-1 text-[10px] font-black text-[#C9D3A8]'>{s.badge}</span>
+                  <h2 className='mt-2.5 whitespace-pre-line text-[22px] font-black leading-snug'>{s.title}</h2>
+                  <p className='mt-1.5 text-[11px] font-medium text-white/80'>{s.desc}</p>
+                  <div className='mt-4 flex items-end justify-between gap-2'>
+                    {promoCode && promoDisc ? (
+                        <div className='rounded-xl border-2 border-dashed border-[#C9D3A8]/80 bg-[#26301C]/70 px-2.5 py-1.5 text-center backdrop-blur-sm'>
+                        <p className='text-[8.5px] font-bold text-[#C9D3A8]'>كود خصم {promoDisc}%</p>
+                        <p className='font-mono text-[13px] font-black tracking-widest' dir='ltr'>{promoCode}</p>
+                        {promoTargetName && <p className='mt-0.5 max-w-[9rem] truncate text-[8.5px] font-extrabold text-[#EAC98F]'>{promoTargetName}</p>}
+                        </div>
+                    ) : <span />}
+                    <button onClick={scrollToMenu}
+                    className='flex items-center gap-1.5 rounded-full bg-[#C9D3A8] px-4 py-2.5 text-[13px] font-black text-[#26301C] shadow-lg transition active:scale-95'>
+                    اطلب الآن <Icon name="plus" size={14} strokeWidth={3} />
+                  </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* نقاط التنقل أسفل الهيرو */}
