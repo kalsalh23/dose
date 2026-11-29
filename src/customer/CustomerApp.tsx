@@ -208,7 +208,7 @@ function MidAd({ ad, cur, onClose, onBrowse }: { ad: Ad; cur: string; onClose: (
   }, []);
   return (
     <div className="fixed inset-0 z-[200] grid place-items-center bg-black/60 p-5 backdrop-blur-sm anim-fade" onClick={onClose}>
-      <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] bg-white shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-full max-w-[92vw] overflow-hidden rounded-[2rem] bg-white shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
         <div className="relative">
           <img src={ad.image_url} alt={ad.title} decoding="async" className="h-56 w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/25" />
@@ -247,7 +247,7 @@ function RewardRedeemConfirm({ reward, points, onConfirm, onClose, busy }: {
   const enough = points >= (reward?.points_cost ?? 0);
   return (
     <div className="fixed inset-0 z-[210] grid place-items-center bg-black/25 p-5 backdrop-blur-sm anim-fade" onClick={onClose}>
-      <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] bg-white shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-full max-w-[92vw] overflow-hidden rounded-[2rem] bg-white shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
         <div className="relative">
           <img src={reward?.image_url || '/img/latte.jpg'} alt={reward?.name_ar ?? ''} className="h-56 w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/25" />
@@ -1100,7 +1100,7 @@ function TeamModal({ onClose }: { onClose: () => void }) {
   ];
   return (
     <div className="fixed inset-0 z-[220] grid place-items-center bg-black/25 p-5 backdrop-blur-sm anim-fade" onClick={onClose}>
-      <div className="w-full max-w-xs rounded-[2rem] bg-white p-5 shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-[92vw] rounded-[2rem] bg-white p-5 shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h3 className="text-base font-black text-[#26301C]">فريق التطوير والدعم</h3>
           <button onClick={onClose} className="grid size-8 place-items-center rounded-full bg-[#F1E7CF] text-[#7C8665] transition active:scale-90" aria-label="إغلاق">
@@ -1556,7 +1556,7 @@ function LoginPage({ onLogged }: { onLogged: (s: Session) => void }) {
     } catch (e: any) { setErr(e.message); setBusy(false); }
   };
   return (
-    <div className="mx-auto max-w-sm py-10 anim-rise">
+    <div className="mx-auto max-w-[92vw] py-10 anim-rise">
       <div className="rounded-[2rem] bg-white p-7 shadow-xl shadow-[#8a6a48]/15">
         <div className="text-center"><Logo size={60} /></div>
         <h2 className="mt-4 text-center text-xl font-black text-[#26301C]">تسجيل الدخول</h2>
@@ -1597,7 +1597,7 @@ function SignupPage({ onLogged }: { onLogged: (s: Session) => void }) {
     } catch (e: any) { setErr(e.message); setBusy(false); }
   };
   return (
-    <div className="mx-auto max-w-sm py-8 anim-rise">
+    <div className="mx-auto max-w-[92vw] py-8 anim-rise">
       <div className="rounded-[2rem] bg-white p-7 shadow-xl shadow-[#8a6a48]/15">
         <div className="text-center">
           <img src="/logo.jpg" alt="Dose" className="mx-auto size-16 rounded-2xl object-cover shadow-md ring-2 ring-white" />
@@ -1868,7 +1868,7 @@ export default function CustomerApp() {
   ];
 
   return (
-    <div className="mx-auto flex min-h-full max-w-lg flex-col bg-gradient-to-b from-[#E9EDD6] to-[#DCE3C3]">
+    <div className="mx-auto flex min-h-[100dvh] max-w-lg flex-col overflow-x-hidden bg-gradient-to-b from-[#E9EDD6] to-[#DCE3C3]">
       <header className="sticky top-0 z-40 bg-[#E9EDD6]/85 px-4 py-3 backdrop-blur-xl">
         <div className="flex items-center justify-between gap-3">
           {session ? (
@@ -2029,7 +2029,7 @@ export default function CustomerApp() {
       )}
       {adOpen && (
         <div className="fixed inset-0 z-[120] grid place-items-center bg-black/60 p-4 backdrop-blur-sm anim-fade" onClick={() => setAdOpen(null)}>
-          <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] bg-white shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
+          <div className="relative w-full max-w-[92vw] overflow-hidden rounded-[2rem] bg-white shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
             <img src={adOpen.image_url} alt={adOpen.title} decoding="async" className="h-56 w-full object-cover" />
             <div className="p-5 text-center">
               <h3 className="text-lg font-black text-[#26301C]">{adOpen.title}</h3>
@@ -2062,7 +2062,7 @@ export default function CustomerApp() {
 function FulfillmentModal({ onPick, onClose }: { onPick: (f: Fulfillment) => void; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[110] grid place-items-center bg-black/50 p-4 backdrop-blur-sm anim-fade" onClick={onClose}>
-      <div className="w-full max-w-md rounded-[2rem] bg-white p-6 shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-[92vw] rounded-[2rem] bg-white p-6 shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
         <h3 className="text-center text-lg font-black text-[#26301C]">كيف تستلم طلبك؟</h3>
         <p className="mt-1 text-center text-xs text-neutral-500">اختر طريقة الاستلام قبل إرسال الطلب</p>
         <div className="mt-5 grid grid-cols-2 gap-3">
@@ -2093,7 +2093,7 @@ function LocationModal({ onDone, onClose, onBack }: { onDone: (loc: { lat: numbe
   };
   return (
     <div className="fixed inset-0 z-[110] grid place-items-center bg-black/50 p-4 backdrop-blur-sm anim-fade" onClick={onClose}>
-      <div className="w-full max-w-sm rounded-[2rem] bg-white p-6 text-center shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-[92vw] rounded-[2rem] bg-white p-6 text-center shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
         <span className="mx-auto grid size-16 place-items-center rounded-[1.4rem] bg-[#E3E9C8] text-[#5C6B3C]"><Icon name="pin" size={30} /></span>
         <h3 className="mt-3 text-lg font-black text-[#26301C]">مشاركة موقعك</h3>
         <p className="mt-2 text-xs leading-relaxed text-neutral-500">نحتاج إلى موقعك لتوصيل الطلب إلى المكان الصحيح.</p>
@@ -2121,7 +2121,7 @@ function ContactModal({ initial, onClose, onDone }: { initial: { name: string; p
   };
   return (
     <div className="fixed inset-0 z-[115] grid place-items-center bg-black/55 p-4 backdrop-blur-sm anim-fade" onClick={onClose}>
-      <div className="w-full max-w-sm rounded-[2rem] bg-[#FFF9EC] p-6 shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-[92vw] rounded-[2rem] bg-[#FFF9EC] p-6 shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#26301C] text-[#C9D3A8]"><Icon name="user" size={24} /></span>
         <h3 className="mt-3 text-center text-lg font-black text-[#26301C]">معلومات الطلب</h3>
         <p className="mt-1 text-center text-[11px] font-bold text-[#7C8665]">اسمك ورقم هاتفك يُرسلان مع الطلب ليوصلك بسرعة</p>
@@ -2149,7 +2149,7 @@ function ContactModal({ initial, onClose, onDone }: { initial: { name: string; p
 function ClosedModal({ open, note, onClose }: { open: string; note: string; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[135] grid place-items-center bg-black/55 p-4 backdrop-blur-sm anim-fade" onClick={onClose}>
-      <div className="w-full max-w-sm rounded-[2rem] bg-gradient-to-b from-[#FFF9EC] to-[#F6E7C9] p-7 text-center shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-[92vw] rounded-[2rem] bg-gradient-to-b from-[#FFF9EC] to-[#F6E7C9] p-7 text-center shadow-2xl anim-pop" onClick={(e) => e.stopPropagation()}>
         <span className="mx-auto grid size-20 place-items-center rounded-full bg-[#26301C] text-[#EAC98F] shadow-lg shadow-[#26301C]/30">
           <Icon name="clock" size={34} />
         </span>
@@ -2192,7 +2192,7 @@ function ConfirmOrderModal({ phase, lines, total, points, free, busy, done, onCo
   const cur = 'ل.س';
   return (
     <div className="fixed inset-0 z-[130] grid place-items-center bg-black/50 p-4 backdrop-blur-sm anim-fade">
-      <div className="w-full max-w-sm rounded-[2rem] bg-white p-6 shadow-2xl anim-pop">
+      <div className="w-full max-w-[92vw] rounded-[2rem] bg-white p-6 shadow-2xl anim-pop">
         {phase === 'review' ? (
           <>
             <div className="rounded-[1.6rem] bg-[#E3E9C8] px-5 py-4 text-center">
