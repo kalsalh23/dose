@@ -7,21 +7,31 @@
 -- ============================================================
 
 -- 1) منح النقاط: يُثبّت تاريخ الصلاحية على تاريخ إنشاء الحساب لا على وقت المنح
+--    + حارس: الطلبات الهدية (مكافأة/كود نقاط) لا تمنح أي نقاط
 create or replace function public._award_points(p_customer uuid, p_delta integer, p_order uuid, p_reason text)
 returns void language plpgsql security definer set search_path = public as $$
-declare d int;
+declare d int; v_delta int := p_delta;
 begin
+  -- حارس: إذا كان الطلب هدية (reward code أو طلب كشك مجاني) لا نمنح نقاطاً
+  if p_order is not null and exists (
+    select 1 from public.orders
+    where id = p_order
+      and (reward_code is not null or (total_cents = 0 and source = 'kiosk'))
+  ) then
+    v_delta := 0;
+  end if;
+
   select coalesce(nullif(value,'')::int, 15) into d from public.settings where key='points_expire_days';
   if d is null then d := 15; end if;
   update public.customers
-  set points = points + p_delta,
+  set points = points + v_delta,
       points_expires_at = case
-        when p_delta > 0 and points_expires_at is null then created_at + (d || ' days')::interval
+        when v_delta > 0 and points_expires_at is null then created_at + (d || ' days')::interval
         else points_expires_at
       end
   where id = p_customer;
   insert into public.points_transactions (customer_id, order_id, delta, reason)
-  values (p_customer, p_order, p_delta, p_reason);
+  values (p_customer, p_order, v_delta, p_reason);
 end $$;
 
 -- 2) عند تغيير مدة الصلاحية من الإعدادات: لا تُغيّر صلاحية الحسابات القائمة
