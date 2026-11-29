@@ -165,9 +165,9 @@ export default function AdminApp() {
         const fresh = rows.filter((o) => o.status === 'pending' && !seenRef.current.has(o.order_number));
         if (fresh.length > 0 && !firstScan.current) {
           const o = fresh[0];
-          /* منع الإرسال المكرر عبر التبويبات باستخدام localStorage (يشارك بين 모든 التبويبات المفتوحة) */
+          /* منع الإرسال المكرر عبر التبويبات باستخدام localStorage + sessionStorage (يشارك بين جميع التبويبات المفتوحة) */
           const now = Date.now();
-          const last = localStorage.getItem('dose_last_push_order');
+          const last = localStorage.getItem('dose_last_push_order') || sessionStorage.getItem('dose_last_push_order');
           let lastOrderId: number | null = null;
           let lastTime = 0;
           try {
@@ -177,15 +177,18 @@ export default function AdminApp() {
               lastTime = parsed.ts;
             }
           } catch {}
-          if (lastOrderId === o.id && now - lastTime < 30000) {
+          if (lastOrderId === o.id && now - lastTime < 60000) {
             seenRef.current.add(o.order_number);
             setNewOrdersCount(rows.filter((o) => o.status === 'pending').length);
             rows.forEach((ord) => seenRef.current.add(ord.order_number));
             localStorage.setItem('dose_seen_orders', JSON.stringify([...seenRef.current].slice(-500)));
             return;
           }
-          /* تسجيل آخر طلب أُرسل إشعار له في localStorage للمشاركة بين التبويبات */
-          try { localStorage.setItem('dose_last_push_order', JSON.stringify({ orderId: o.id, ts: now })); } catch {}
+          /* تسجيل آخر طلب أُرسل إشعار له في localStorage و sessionStorage للمشاركة بين التبويبات */
+          try {
+            localStorage.setItem('dose_last_push_order', JSON.stringify({ orderId: o.id, ts: now }));
+            sessionStorage.setItem('dose_last_push_order', JSON.stringify({ orderId: o.id, ts: now }));
+          } catch {}
           lastSentOrderRef.current = o.id;
           beep();
           setBellShake(Date.now());
