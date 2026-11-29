@@ -977,7 +977,7 @@ function SalesTab({ token }: { token: string }) {
 }
 
 /* ============================ المنتجات ============================ */
-const EMPTY_PRODUCT = { id: 0, category_slug: '', name_ar: '', name_en: '', description_ar: '', price_cents: 0, points: 0, image_url: '', options: '', is_active: true, is_available: true, sort_order: 0, eta_minutes: 0 };
+const EMPTY_PRODUCT = { id: 0, category_slug: '', name_ar: '', name_en: '', description_ar: '', price_cents: '', points: '', image_url: '', options: '', is_active: true, is_available: true, sort_order: 0, eta_minutes: 0 };
 const EMPTY_ADD = { id: 0, name_ar: '', price_cents: '', price_mode: 'add', is_active: true, product_ids: [] };
 function ProductsTab({ token }: { token: string }) {
   const [products, setProducts] = useState<any[]>([]);
@@ -1093,8 +1093,8 @@ function ProductsTab({ token }: { token: string }) {
               <Field label="الوصف"><textarea className={`${inputCls} h-20 py-2`} value={edit.description_ar} onChange={(e) => setEdit({ ...edit, description_ar: e.target.value })} /></Field>
               <Field label="خيارات الذوق (افصل بفاصلة)"><input className={inputCls} value={edit.options || ''} onChange={(e) => setEdit({ ...edit, options: e.target.value })} placeholder="سكر إضافي، بدون سكر، نعناع" /></Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="السعر (ل.س)"><input type="number" className={inputCls} value={edit.price_cents} onChange={(e) => setEdit({ ...edit, price_cents: +e.target.value })} /></Field>
-                <Field label="النقاط"><input type="number" className={inputCls} value={edit.points} onChange={(e) => setEdit({ ...edit, points: +e.target.value })} /></Field>
+                <Field label="السعر (ل.س)"><input type="number" className={inputCls} value={edit.price_cents === '' ? '' : edit.price_cents} onChange={(e) => setEdit({ ...edit, price_cents: e.target.value === '' ? '' : +e.target.value })} /></Field>
+                <Field label="النقاط"><input type="number" className={inputCls} value={edit.points === '' ? '' : edit.points} onChange={(e) => setEdit({ ...edit, points: e.target.value === '' ? '' : +e.target.value })} /></Field>
               </div>
               <Field label="صورة المنتج"><ImageUploadField value={edit.image_url} onChange={(url) => setEdit({ ...edit, image_url: url })} folder="products" /></Field>
               <Field label="الفئة (إلزامي)">
