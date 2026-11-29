@@ -571,8 +571,14 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
   }, [heroActive, heroTitle, heroSubtitle, heroBadge, heroImage, ads]);
 
   const [heroIdx, setHeroIdx] = useState(0);
+  const heroTrackRef = useRef<HTMLDivElement>(null);
   /* إعادة ضبط الفهرس عند تغيّر عدد الشرائح */
   useEffect(() => { setHeroIdx(0); }, [heroSlides.length]);
+  /* التمرير إلى الشريحة الحالية عند تغيّر الفهرس */
+  useEffect(() => {
+    const el = heroTrackRef.current;
+    if (el) el.scrollTo({ left: heroIdx * el.clientWidth, behavior: 'smooth' });
+  }, [heroIdx]);
   /* تبديل تلقائي كل 10 ثوانٍ */
   useEffect(() => {
     if (heroSlides.length <= 1) return;
@@ -593,11 +599,10 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
     <div className="anim-rise">
       {/* الهيرو */}
       <div className='relative overflow-hidden rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
-        {/* حاوية الشرائح — انزلاق أفقي سحابي */}
-        <div className='flex transition-transform duration-700 ease-in-out'
-          style={{ transform: `translateX(-${heroCur * 100}%)` }}>
+        {/* حاوية الشرائح — تمرير أفقي سحابي مع snap */}
+        <div ref={heroTrackRef} className='no-scrollbar flex snap-x snap-mandatory overflow-x-auto'>
           {heroSlides.map((s) => (
-            <div key={s.key} className='relative w-full flex-none p-5'>
+            <div key={s.key} className='relative w-full flex-none snap-center p-5'>
               <img src={s.image} alt='' decoding='async'
                 className='hero-kenburns absolute inset-0 size-full object-cover' />
               <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
