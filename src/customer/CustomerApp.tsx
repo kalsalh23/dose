@@ -760,7 +760,21 @@ function ProductSheet({ product, catalog, onClose, onAdd, onOrderNow, isFav, onT
   const [addIds, setAddIds] = useState<number[]>([]);
   const pickedAdds = prodAdds.filter((a) => addIds.includes(a.id));
   const addUnit = (x: any) => addSign(x) * Math.abs(Number(x.price_cents) || 0);
-  const lineTotal = effPrice(product) + pickedAdds.reduce((a, x) => a + addUnit(x), 0);
+  const basePrice = effPrice(product);
+  const addonsTotal = pickedAdds.reduce((a, x) => a + addUnit(x), 0);
+  /* كود الخصم المطبق تلقائياً إذا كان المنتج مشمولاً */
+  const promoCode = catalog?.settings?.promo_code;
+  const promoDisc = catalog?.settings?.promo_discount;
+  const promoScope = catalog?.settings?.promo_scope ?? 'all';
+  const promoTarget = catalog?.settings?.promo_target ?? '';
+  const hasPromo = !!(promoCode && promoDisc);
+  const isPromoEligible = hasPromo && (
+    promoScope === 'all' ||
+    (promoScope === 'product' && String(product.id) === String(promoTarget)) ||
+    (promoScope === 'category' && product.category === promoTarget)
+  );
+  const discountedBase = isPromoEligible ? Math.round(basePrice * (100 - Number(promoDisc)) / 100) : basePrice;
+  const lineTotal = discountedBase + addonsTotal;
   const cur = catalog?.settings?.currency_symbol ?? 'ل.س';
   const options = ((product as any).options || '').split(',').map((o: string) => o.trim()).filter(Boolean);
   const toggle = (o: string) => setOpts((os) => (os.includes(o) ? os.filter((x) => x !== o) : [...os, o]));
@@ -780,11 +794,14 @@ function ProductSheet({ product, catalog, onClose, onAdd, onOrderNow, isFav, onT
           <Icon name="chevron" size={20} />
         </button>
         <div className="absolute bottom-5 left-5 flex items-center gap-2">
-          {hasOffer(product) && <span className="rounded-full bg-[#C4482E] px-3 py-1.5 text-[11px] font-black text-white shadow-lg">عرض</span>}
+          {isPromoEligible && <span className="rounded-full bg-[#C4482E] px-3 py-1.5 text-[11px] font-black text-white shadow-lg">خصم {promoDisc}%</span>}
+          {!isPromoEligible && hasOffer(product) && <span className="rounded-full bg-[#C4482E] px-3 py-1.5 text-[11px] font-black text-white shadow-lg">عرض</span>}
           <span className="rounded-full bg-[#C9D3A8] px-5 py-2.5 text-xl font-black shadow-xl" style={{ color: '#26301C' }}>
-            {hasOffer(product)
-              ? <><span className="text-sm font-bold text-[#414D36] line-through">{eur(product.price_cents, cur)}</span> {eur(lineTotal, cur)}</>
-              : eur(lineTotal, cur)}
+            {isPromoEligible
+              ? <><span className="text-sm font-bold text-[#414D36] line-through">{eur(basePrice + addonsTotal, cur)}</span> {eur(lineTotal, cur)}</>
+              : hasOffer(product)
+                ? <><span className="text-sm font-bold text-[#414D36] line-through">{eur(product.price_cents, cur)}</span> {eur(lineTotal, cur)}</>
+                : eur(lineTotal, cur)}
           </span>
         </div>
       </div>
