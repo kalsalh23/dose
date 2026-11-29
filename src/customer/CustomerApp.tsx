@@ -810,12 +810,13 @@ function ProductSheet({ product, catalog, onClose, onAdd, onOrderNow, isFav, onT
         <img src={product.image_url} alt={product.name_ar} decoding="async" className="size-full object-cover" />
         <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/35 to-transparent" />
         <button onClick={() => onToggleFav(product.id)}
-          className="absolute top-4 left-4 grid size-11 place-items-center rounded-full bg-white shadow-lg transition active:scale-90" aria-label="المفضلة">
+          className="absolute left-4 grid size-11 place-items-center rounded-full bg-white shadow-lg transition active:scale-90"
+          style={{ top: 'calc(1.5rem + env(safe-area-inset-top))' }} aria-label="المفضلة">
           <Icon name="heart" size={19} filled={isFav} className={isFav ? 'text-[#C4482E]' : 'text-[#26301C]'} />
         </button>
         <button onClick={onClose}
-          className="absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-white shadow-lg transition active:scale-90"
-          style={{ color: '#26301C' }} aria-label="رجوع">
+          className="absolute right-4 grid size-11 place-items-center rounded-full bg-white shadow-lg transition active:scale-90"
+          style={{ top: 'calc(1.5rem + env(safe-area-inset-top))', color: '#26301C' }} aria-label="رجوع">
           <Icon name="chevron" size={20} />
         </button>
         <div className="absolute bottom-5 left-5 flex items-center gap-2">
