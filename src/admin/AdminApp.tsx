@@ -1408,11 +1408,13 @@ function ExtrasTab({ token }: { token: string }) {
 function RewardsTab({ token }: { token: string }) {
   const [rewards, setRewards] = useState<any[]>([]);
   const [redemptions, setRedemptions] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
   const [edit, setEdit] = useState<any>(null);
   const [err, setErr] = useState('');
   const load = useCallback(() => {
     arpc<any[]>('admin_list_rewards', { p_token: token }).then(setRewards).catch(() => {});
     arpc<any[]>('admin_list_redemptions', { p_token: token }).then(setRedemptions).catch(() => {});
+    arpc<any[]>('admin_list_products', { p_token: token }).then(setProducts).catch(() => {});
   }, [token]);
   useEffect(() => { load(); }, [load]);
   const { busy, wrap } = useAdminAction();
@@ -1491,7 +1493,19 @@ function RewardsTab({ token }: { token: string }) {
           <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl anim-pop">
             <h3 className="text-base font-extrabold text-coffee-900">{edit.id ? 'تعديل مكافأة' : 'مكافأة جديدة'}</h3>
             <div className="mt-4 space-y-3">
-              <Field label="الاسم"><input className={inputCls} value={edit.name_ar} onChange={(e) => setEdit({ ...edit, name_ar: e.target.value })} /></Field>
+              <Field label="المنتج">
+                <select
+                  className={inputCls}
+                  value={products.find((p) => p.name_ar === edit.name_ar)?.id ?? ''}
+                  onChange={(e) => {
+                    const p = products.find((x) => String(x.id) === e.target.value);
+                    if (p) setEdit({ ...edit, name_ar: p.name_ar, name_en: p.name_en ?? '', image_url: p.image_url || edit.image_url, price_cents: p.price_cents ?? 0 });
+                  }}
+                >
+                  <option value="">— اختر منتجًا —</option>
+                  {products.map((p) => <option key={p.id} value={p.id}>{p.name_ar}</option>)}
+                </select>
+              </Field>
               <Field label="النقاط المطلوبة"><input type="number" className={inputCls} value={edit.points_cost} onChange={(e) => setEdit({ ...edit, points_cost: +e.target.value })} /></Field>
               <Field label="سعر الجرد (ل.س) — لا يظهر للزبون">
                 <input type="number" min="0" className={inputCls} value={edit.price_cents ?? 0} onChange={(e) => setEdit({ ...edit, price_cents: +e.target.value })} placeholder="0" />
