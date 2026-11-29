@@ -570,7 +570,7 @@ const { busy, wrap } = useAdminAction();
       {filteredOrders.map((o) => {
         const rewardOrder = o.is_reward === true || o.reward_code != null || Number(o.total_cents) === 0;
         return (
-        <Card key={o.id} className={rewardOrder ? '!ring-2 !ring-[#7C3AED] !bg-[#F7F2FF]' : o.status === 'pending' ? '!ring-2 !ring-amber-400 !bg-amber-50/60 animate-pulse-slow' : ''}>
+        <Card key={o.id} className={rewardOrder ? '!ring-2 !ring-[#7C3AED] !bg-[#F7F2FF]' : (o.status === 'completed' || o.status === 'ready') ? '!ring-2 !ring-emerald-400 !bg-emerald-50/70' : o.status === 'pending' ? '!ring-2 !ring-amber-400 !bg-amber-50/60 animate-pulse-slow' : ''}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="text-sm font-black text-coffee-900">#{o.order_number}</span>
