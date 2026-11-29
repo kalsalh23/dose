@@ -1204,14 +1204,14 @@ function OrderCard({ o, cur, orderTimeMin }: { o: MyOrder; cur: string; orderTim
       .map((a: any) => `${a.name_ar} ${Number(a.price_cents) < 0 ? '−' : '+'}${eur(Math.abs(Number(a.price_cents)), cur)}`)
       .join('، ');
   return (
-    <div className={`overflow-hidden rounded-[1.75rem] shadow-sm ${isReward ? 'bg-[#F3E8FF] ring-2 ring-[#7C3AED]' : 'bg-[#E3E9C8]'}`}>
+    <div className={`overflow-hidden rounded-[1.75rem] shadow-sm ${isReward ? 'bg-[#FFF9EC] ring-2 ring-[#EAC98F]' : 'bg-[#E3E9C8]'}`}>
       {/* رأس البطاقة */}
       <div className="p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-sm font-black text-[#26301C]">
-            <span className={`grid size-8 place-items-center rounded-xl ${isReward ? 'bg-[#7C3AED] text-white' : 'bg-white/80 text-[#5C6B3C]'}`}><Icon name={isReward ? 'gift' : 'receipt'} size={15} /></span>
+            <span className={`grid size-8 place-items-center rounded-xl ${isReward ? 'bg-[#D9B171] text-white' : 'bg-white/80 text-[#5C6B3C]'}`}><Icon name={isReward ? 'gift' : 'receipt'} size={15} /></span>
             طلب #{o.order_number}
-            {isReward && <span className="rounded-full bg-[#7C3AED] px-2 py-0.5 text-[9px] font-black text-white">🎁 مكافأة</span>}
+            {isReward && <span className="rounded-full bg-[#D9B171] px-2 py-0.5 text-[9px] font-black text-white">🎁 مكافأة</span>}
           </span>
           <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${statusInfo(o.status).color}`}>{statusInfo(o.status).label}</span>
         </div>
@@ -1228,7 +1228,7 @@ function OrderCard({ o, cur, orderTimeMin }: { o: MyOrder; cur: string; orderTim
 
       {/* تفاصيل الطلب */}
       {open && (
-        <div className={`border-t border-dashed px-4 pb-4 pt-1 anim-rise ${isReward ? 'border-[#C4B5FD]' : 'border-[#C4CF9E]'}`}>
+        <div className={`border-t border-dashed px-4 pb-4 pt-1 anim-rise ${isReward ? 'border-[#EAD3A0]' : 'border-[#C4CF9E]'}`}>
           <DetailRow label="تاريخ الطلب" value={<span dir="ltr">{fmtDateTimeNum(o.created_at)}</span>} />
           <DetailRow label="طريقة الاستلام" value={
             <span className="flex items-center gap-1">
