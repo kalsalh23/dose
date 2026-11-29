@@ -2217,7 +2217,11 @@ function ConfirmOrderModal({ phase, lines, total, points, free, busy, done, onCo
             <h3 className="mt-3 text-lg font-black text-center text-[#26301C]">تم إرسال طلبك إلى المحل</h3>
             <p className="mt-1 text-sm font-bold text-center text-neutral-500">طلب رقم #{done?.orderNumber}</p>
             {done?.free && <p className="mt-2 text-center text-sm font-black text-[#5C6B3C]">🎁 طلبك مجاني برمز الخصم</p>}
-            <p className="mt-2 text-center text-xs leading-relaxed text-neutral-500">ستكسب <b className="text-[#7C8F52]">{done?.points} نقطة</b> عند إكمال الطلب — وأصبح الطلب ظاهرًا لدى المحل.</p>
+            <p className="mt-2 text-center text-xs leading-relaxed text-neutral-500">
+              {done?.free
+                ? 'أصبح الطلب ظاهرًا لدى المحل.'
+                : <>ستكسب <b className="text-[#7C8F52]">{done?.points} نقطة</b> عند إكمال الطلب — وأصبح الطلب ظاهرًا لدى المحل.</>}
+            </p>
             <button onClick={onClose} className="mt-4 w-full rounded-full bg-[#C9D3A8] py-3 text-sm font-black text-[#26301C] shadow-md active:scale-[.98]">إغلاق</button>
           </>
         )}
