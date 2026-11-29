@@ -16,7 +16,7 @@ begin
   update public.customers
   set points = points + p_delta,
       points_expires_at = case
-        when p_delta > 0 then created_at + (d || ' days')::interval
+        when p_delta > 0 and points_expires_at is null then created_at + (d || ' days')::interval
         else points_expires_at
       end
   where id = p_customer;
@@ -24,31 +24,28 @@ begin
   values (p_customer, p_order, p_delta, p_reason);
 end $$;
 
--- 2) عند تغيير مدة الصلاحية من الإعدادات: إعادة الحساب لكل الحسابات من تاريخ إنشائها
+-- 2) عند تغيير مدة الصلاحية من الإعدادات: لا تُغيّر صلاحية الحسابات القائمة
+--    (صلاحية كل حساب ثابتة على تاريخ إنشائه ولا يطرأ عليها تغيير)
 create or replace function public.admin_save_settings(p_token uuid, p_settings jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare k text; v text; d int;
+declare k text; v text;
 begin
   if not public._valid_admin(p_token) then raise exception 'unauthorized'; end if;
   for k, v in select * from jsonb_each_text(p_settings) loop
     insert into public.settings (key, value) values (k, v)
     on conflict (key) do update set value = excluded.value;
   end loop;
-  if p_settings ? 'points_expire_days' then
-    d := coalesce(nullif(p_settings->>'points_expire_days','')::int, 15);
-    update public.customers
-      set points_expires_at = created_at + (d || ' days')::interval
-      where points > 0;
-  end if;
+  -- لا نعيد حساب صلاحية النقاط للحسابات القائمة — تبقى ثابتة على تاريخ الإنشاء
   return jsonb_build_object('ok', true);
 end $$;
 
--- 3) تعبئة لمرة واحدة: تثبيت صلاحية الحسابات الحالية على تاريخ إنشائها
+-- 3) تعبئة لمرة واحدة: تثبيت صلاحية الحسابات التي ليس لها صلاحية مضبوطة على تاريخ إنشائها
+--    (الحسابات التي لها صلاحية مضبوطة تبقى كما هي — لا يطرأ عليها تغيير)
 update public.customers
 set points_expires_at = created_at + (
   coalesce((select nullif(value,'')::int from public.settings where key='points_expire_days'), 15) || ' days'
 )::interval
-where points > 0;
+where points > 0 and points_expires_at is null;
 
 grant execute on function public._award_points(uuid, integer, uuid, text) to anon;
 grant execute on function public.admin_save_settings(uuid, jsonb) to anon;
