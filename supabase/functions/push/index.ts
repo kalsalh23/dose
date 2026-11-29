@@ -25,29 +25,38 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
 
-  const { customer_id, all, admin, title, body } = await req.json().catch(() => ({} as any));
+  const payload = await req.json().catch(() => ({} as any));
+  const { customer_id, all, admin, title, body, tag } = payload;
   if (!title) return json({ error: 'bad request' }, 400);
 
   // الإدارة: أجهزة لوحة التحكم | الجماعي: كل أجهزة الزبائن | الفردي: أجهزة عميل محدد
   const url = admin
-    ? `${SB_URL}/rest/v1/device_tokens?select=token&is_admin=eq.true`
+    ? `${SB_URL}/rest/v1/device_tokens?select=token,customer_id,created_at&is_admin=eq.true&order=created_at.desc`
     : all
-    ? `${SB_URL}/rest/v1/device_tokens?select=token&is_admin=eq.false`
-    : `${SB_URL}/rest/v1/device_tokens?customer_id=eq.${customer_id}&select=token&is_admin=eq.false`;
+    ? `${SB_URL}/rest/v1/device_tokens?select=token,customer_id,created_at&is_admin=eq.false&order=created_at.desc`
+    : `${SB_URL}/rest/v1/device_tokens?customer_id=eq.${customer_id}&select=token,customer_id,created_at&is_admin=eq.false&order=created_at.desc`;
   const res = await fetch(url, { headers: { apikey: SR_KEY, Authorization: `Bearer ${SR_KEY}` } });
   const rows = await res.json().catch(() => []);
   if (!Array.isArray(rows) || rows.length === 0) return json({ sent: 0 });
 
+  // إزالة التكرار: الإشعارات الإدارية تذهب لتوكن واحد فقط (الأحدث)
+  // الإشعارات العادية تذهب لأحدث توكن لكل customer_id
+  const uniqueRows = rows.filter((r: any, idx: number) => {
+    if (admin) return idx === 0; // توكن واحد فقط للإدارة
+    const key = r.customer_id || r.token;
+    return idx === rows.findIndex((x: any) => (x.customer_id || x.token) === key);
+  });
+
   let sent = 0;
   const dead: string[] = [];
-  await Promise.all(rows.map(async (r) => {
+  for (const r of uniqueRows) {
     try {
-      await webpush.sendNotification(JSON.parse(r.token), JSON.stringify({ title, body: body || '' }));
+      await webpush.sendNotification(JSON.parse(r.token), JSON.stringify({ title, body: body || '', tag }));
       sent++;
     } catch (e: any) {
       if (e?.statusCode === 404 || e?.statusCode === 410) dead.push(r.token);
     }
-  }));
+  }
 
   for (const t of dead) {
     await fetch(`${SB_URL}/rest/v1/device_tokens?token=eq.${encodeURIComponent(t)}`, {
