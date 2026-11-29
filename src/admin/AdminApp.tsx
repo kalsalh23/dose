@@ -594,7 +594,7 @@ const { busy, wrap } = useAdminAction();
             <div><p className="font-bold text-neutral-400">العميل</p><p className="mt-0.5 font-extrabold text-coffee-900">{o.customer_name}</p><p dir="ltr" className="text-neutral-500">{o.customer_phone}</p></div>
             <div><p className="font-bold text-neutral-400">نوع الطلب</p><p className="mt-0.5 font-extrabold text-coffee-900">{o.fulfillment_type === 'delivery' ? '🚚 توصيل' : '🏪 استلام'}</p></div>
               <div className="flex flex-col gap-1">
-              <span className="text-sm font-extrabold text-gold-deep">{rewardOrder ? 'مجاني 🎁' : eur(o.total_cents, 'ل.س')} · ⭐{o.total_points}</span>
+              <span className="text-sm font-extrabold text-gold-deep">{rewardOrder ? 'مجاني 🎁' : <>{eur(o.total_cents, 'ل.س')} · ⭐{o.total_points}</>}</span>
             </div>
             <div className="flex flex-col gap-1.5">
               {o.delivery_map_url && (
