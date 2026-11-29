@@ -881,15 +881,37 @@ function ProductSheet({ product, catalog, onClose, onAdd, onOrderNow, isFav, onT
 }
 
 /* ============================ صفحة السلة ============================ */
-function CartPage({ lines, setQty, remove, onOrder, onBrowse }: {
+function CartPage({ lines, setQty, remove, onOrder, onBrowse, catalog }: {
   lines: CartLine[];
   setQty: (i: number, q: number) => void;
   remove: (i: number) => void;
   onOrder: () => void;
   onBrowse: () => void;
+  catalog?: Catalog | null;
 }) {
   const cur = 'ل.س';
-  const total = lines.reduce((a, l) => a + lineUnit(l) * l.qty, 0);
+  /* كود الخصم المطبق تلقائياً على المنتج/الفئة المشمولة */
+  const promoCode = catalog?.settings?.promo_code;
+  const promoDisc = catalog?.settings?.promo_discount;
+  const promoScope = catalog?.settings?.promo_scope ?? 'all';
+  const promoTarget = catalog?.settings?.promo_target ?? '';
+  const hasPromo = !!(promoCode && promoDisc);
+  /* هل المنتج مشمول في كود الخصم؟ */
+  const isPromoEligible = (l: CartLine) => {
+    if (!hasPromo) return false;
+    if (promoScope === 'product') return String(l.product.id) === String(promoTarget);
+    if (promoScope === 'category') return l.product.category === promoTarget;
+    return promoScope === 'all';
+  };
+  /* السعر بعد الخصم للسطر (سعر المنتج الأساسي فقط — الإضافات لا تدخل في الخصم) */
+  const lineAfterPromo = (l: CartLine) => {
+    const base = lineUnit(l);
+    if (!isPromoEligible(l)) return base;
+    const addons = base - effPrice(l.product); // قيمة الإضافات
+    const discountedBase = Math.round(effPrice(l.product) * (100 - Number(promoDisc)) / 100);
+    return discountedBase + addons;
+  };
+  const total = lines.reduce((a, l) => a + lineAfterPromo(l) * l.qty, 0);
   const points = lines.reduce((a, l) => a + l.product.points * l.qty, 0);
 
   if (!lines.length) return (
@@ -918,7 +940,9 @@ function CartPage({ lines, setQty, remove, onOrder, onBrowse }: {
               </div>
             )}
             <p className="mt-1 text-sm font-black text-[#26301C]">
-              {hasOffer(l.product) ? <><span className="text-xs font-bold text-neutral-400 line-through">{eur(lineUnit(l) * l.qty, cur)}</span> {eur(lineUnit(l) * l.qty, cur)}</> : eur(lineUnit(l) * l.qty, cur)}
+              {isPromoEligible(l)
+                ? <><span className="text-xs font-bold text-neutral-400 line-through">{eur(lineUnit(l) * l.qty, cur)}</span> <span className="text-[#C4482E]">{eur(lineAfterPromo(l) * l.qty, cur)}</span> <span className="text-[9px] font-black text-white bg-[#C4482E] rounded-full px-1.5 py-0.5">خصم {promoDisc}%</span></>
+                : hasOffer(l.product) ? <><span className="text-xs font-bold text-neutral-400 line-through">{eur(lineUnit(l) * l.qty, cur)}</span> {eur(lineUnit(l) * l.qty, cur)}</> : eur(lineUnit(l) * l.qty, cur)}
             </p>
           </div>
           <div className="flex flex-none items-center gap-2.5" dir="ltr">
@@ -1853,7 +1877,7 @@ export default function CustomerApp() {
         <Routes>
           <Route path="/" element={<Home key={homeKey} catalog={catalog} openProduct={setProduct} ads={heroAds} onOpenAd={(a) => setAdOpen(a)} selectedCat={selectedCat} onSelectCat={setSelectedCat} onOpenTeam={() => setTeamOpen(true)} />} />
           <Route path="/cart" element={
-            <CartPage lines={cart.lines} setQty={cart.setQty} remove={cart.remove}
+            <CartPage lines={cart.lines} setQty={cart.setQty} remove={cart.remove} catalog={catalog}
               onOrder={() => startOrder(cart.lines)}
               onBrowse={() => nav('/')} />} />
           <Route path="/favorites" element={
