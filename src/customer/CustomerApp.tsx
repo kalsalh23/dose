@@ -1563,8 +1563,8 @@ function LoginPage({ onLogged }: { onLogged: (s: Session) => void }) {
     } catch (e: any) { setErr(e.message); setBusy(false); }
   };
   return (
-    <div className="mx-auto max-w-[92vw] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] px-3 py-4 anim-rise">
-      <div className="rounded-[2rem] bg-white p-6 shadow-xl shadow-[#8a6a48]/15">
+    <div className="mx-auto max-w-[92vw] py-10 anim-rise">
+      <div className="rounded-[2rem] bg-white p-7 shadow-xl shadow-[#8a6a48]/15">
         <div className="text-center"><Logo size={60} /></div>
         <h2 className="mt-4 text-center text-xl font-black text-[#26301C]">تسجيل الدخول</h2>
         <p className="mt-1 text-center text-xs text-neutral-500">أدخل رقم هاتفك المسجّل للمتابعة</p>
@@ -1604,8 +1604,8 @@ function SignupPage({ onLogged }: { onLogged: (s: Session) => void }) {
     } catch (e: any) { setErr(e.message); setBusy(false); }
   };
   return (
-    <div className="mx-auto max-w-[92vw] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] px-3 py-4 anim-rise">
-      <div className="rounded-[2rem] bg-white p-6 shadow-xl shadow-[#8a6a48]/15">
+    <div className="mx-auto max-w-[92vw] py-8 anim-rise">
+      <div className="rounded-[2rem] bg-white p-7 shadow-xl shadow-[#8a6a48]/15">
         <div className="text-center">
           <img src="/logo.jpg" alt="Dose" className="mx-auto size-16 rounded-2xl object-cover shadow-md ring-2 ring-white" />
         </div>
@@ -1875,8 +1875,8 @@ export default function CustomerApp() {
   ];
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] max-w-full flex-col overflow-x-hidden bg-gradient-to-b from-[#E9EDD6] to-[#DCE3C3] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-      <header className="sticky top-0 z-40 bg-[#E9EDD6]/85 px-4 py-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+    <div className="mx-auto flex min-h-[100dvh] max-w-lg flex-col overflow-x-hidden bg-gradient-to-b from-[#E9EDD6] to-[#DCE3C3]">
+      <header className="sticky top-0 z-40 bg-[#E9EDD6]/85 px-4 py-3 backdrop-blur-xl">
         <div className="flex items-center justify-between gap-3">
           {session ? (
             <>
@@ -1922,7 +1922,7 @@ export default function CustomerApp() {
         </div>
       </header>
 
-      <main className="flex-1 px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(4rem+env(safe-area-inset-bottom))]">
+      <main className="flex-1 px-4 pb-36 pt-2">
         <IosInstallBanner />
         <Routes>
           <Route path="/" element={<Home key={homeKey} catalog={catalog} openProduct={setProduct} ads={heroAds} onOpenAd={(a) => setAdOpen(a)} selectedCat={selectedCat} onSelectCat={setSelectedCat} onOpenTeam={() => setTeamOpen(true)} />} />
@@ -1951,7 +1951,7 @@ export default function CustomerApp() {
       </main>
 
       {/* شريط تنقل عائم + زر السلة */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-full items-center justify-around px-4"
+      <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-md items-center justify-around px-4"
         style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
         <div className="flex w-full items-center justify-around rounded-full bg-white px-2 py-2 shadow-[0_18px_40px_-14px_rgba(42,50,35,.45)]">
           {navItems.map((t) => (
