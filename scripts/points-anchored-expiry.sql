@@ -14,9 +14,13 @@ declare d int; v_delta int := p_delta;
 begin
   -- حارس: إذا كان الطلب هدية (reward code أو طلب كشك مجاني) لا نمنح نقاطاً
   if p_order is not null and exists (
-    select 1 from public.orders
-    where id = p_order
-      and (reward_code is not null or (total_cents = 0 and source = 'kiosk'))
+    select 1 from public.orders o2
+    where o2.id = p_order
+      and (
+        case when (to_jsonb(o2) ? 'reward_code')
+          then (to_jsonb(o2)->>'reward_code') is not null else false end
+        or (o2.total_cents = 0 and o2.source = 'kiosk')
+      )
   ) then
     v_delta := 0;
   end if;

@@ -27,7 +27,10 @@ begin
     perform public._record_sales(o.id, false);
   end if;
 
-  v_is_reward := (o.reward_code is not null) or (o.total_cents = 0 and o.source = 'kiosk');
+  v_is_reward := (
+    case when (to_jsonb(o) ? 'reward_code')
+      then (to_jsonb(o)->>'reward_code') is not null else false end
+  ) or (o.total_cents = 0 and o.source = 'kiosk');
 
   if p_status = 'completed' and not o.points_awarded then
     perform public._award_points(o.customer_id, o.total_points, o.id, 'order#' || o.order_number);
