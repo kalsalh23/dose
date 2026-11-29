@@ -1216,7 +1216,24 @@ function OrderCard({ o, cur, orderTimeMin }: { o: MyOrder; cur: string; orderTim
             طلب #{o.order_number}
             {isReward && <span className="rounded-full bg-[#D9B171] px-2 py-0.5 text-[9px] font-black text-white">🎁 مكافأة</span>}
           </span>
-          <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${statusInfo(o.status).color}`}>{statusInfo(o.status).label}</span>
+          <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
+            o.status === 'pending' ? 'bg-amber-100 text-amber-800' :
+            o.status === 'confirmed' ? 'bg-blue-100 text-blue-800' :
+            o.status === 'preparing' ? 'bg-orange-100 text-orange-800' :
+            o.status === 'ready' ? 'bg-emerald-100 text-emerald-800' :
+            o.status === 'completed' ? 'bg-green-100 text-green-700' :
+            o.status === 'cancelled' ? 'bg-red-100 text-red-700' :
+            o.status === 'out_for_delivery' ? 'bg-indigo-100 text-indigo-800' :
+                                          'bg-neutral-100 text-neutral-600'
+          }`}>
+            {o.status === 'pending' ? 'قيد المراجعة' :
+             o.status === 'confirmed' ? 'مؤكد' :
+             o.status === 'preparing' ? 'قيد التحضير' :
+             o.status === 'ready' ? 'مكتمل' :
+             o.status === 'completed' ? 'تم التسليم' :
+             o.status === 'cancelled' ? 'ملغي' :
+             o.status === 'out_for_delivery' ? 'جاري التوصيل' : o.status}
+          </span>
         </div>
         <p className="mt-1.5 text-[11.5px] font-bold text-[#6B7357]">
           {o.items.length} صنف · {qty} قطعة · {isReward ? 'مجاني 🎁' : eur(o.total_cents, cur)}

@@ -926,14 +926,22 @@ function SalesTab({ token }: { token: string }) {
                           </td>
                           <td className="p-3">
                             <span className={`rounded-full px-2 py-1 text-[10px] font-extrabold ${
-                              o.status === 'completed' ? 'bg-emerald-100 text-emerald-700' :
-                              o.status === 'cancelled' ? 'bg-red-50 text-red-500' :
-                              o.status === 'ready' ? 'bg-blue-50 text-blue-700' :
-                              'bg-amber-50 text-amber-700'
+                              o.status === 'pending' ? 'bg-amber-100 text-amber-800' :
+                              o.status === 'confirmed' ? 'bg-blue-100 text-blue-800' :
+                              o.status === 'preparing' ? 'bg-orange-100 text-orange-800' :
+                              o.status === 'ready' ? 'bg-emerald-100 text-emerald-800' :
+                              o.status === 'completed' ? 'bg-green-100 text-green-700' :
+                              o.status === 'cancelled' ? 'bg-red-100 text-red-700' :
+                              o.status === 'out_for_delivery' ? 'bg-indigo-100 text-indigo-800' :
+                                                            'bg-neutral-100 text-neutral-600'
                             }`}>
-                              {o.status === 'completed' ? 'مكتمل' :
+                              {o.status === 'pending' ? 'قيد المراجعة' :
+                               o.status === 'confirmed' ? 'مؤكد' :
+                               o.status === 'preparing' ? 'قيد التحضير' :
+                               o.status === 'ready' ? 'مكتمل' :
+                               o.status === 'completed' ? 'تم التسليم' :
                                o.status === 'cancelled' ? 'ملغي' :
-                               o.status === 'ready' ? 'جاهز' : 'قيد التحضير'}
+                               o.status === 'out_for_delivery' ? 'جاري التوصيل' : o.status}
                             </span>
                           </td>
                           <td className="p-3 text-[10px] font-bold text-neutral-500" dir="ltr">
