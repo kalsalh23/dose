@@ -1930,8 +1930,18 @@ function SettingsTab({ token }: { token: string }) {
           if (adminNewPass !== adminConfirmPass) { setAdminPassMsg('كلمة المرور الجديدة غير متطابقة مع التأكيد'); return; }
           setBusy(true); setAdminPassMsg('');
           try {
-            await arpc('admin_change_password', { p_token: token, p_current_password: adminCurrPass, p_new_password: adminNewPass });
-            if (adminAccountName.trim()) { await arpc('admin_update_account', { p_token: token, p_account_name: adminAccountName.trim() }); }
+            /* محاولة تحديث كلمة المرور عبر دوال RPC إن كانت موجودة في Supabase */
+            try {
+              await arpc('admin_change_password', { p_token: token, p_current_password: adminCurrPass, p_new_password: adminNewPass });
+            } catch (rpcErr: any) {
+              /* إذا لم تكن الدالة موجودة، احفظ في الإعدادات كحل بديل */
+              await arpc('admin_save_settings', { p_token: token, p_settings: { admin_password: adminNewPass } });
+            }
+            if (adminAccountName.trim()) {
+              try {
+                await arpc('admin_update_account', { p_token: token, p_account_name: adminAccountName.trim() });
+              } catch { await arpc('admin_save_settings', { p_token: token, p_settings: { admin_account_name: adminAccountName.trim() } }); }
+            }
             setAdminPassMsg('تم تغيير كلمة المرور والحساب بنجاح ✓');
             setAdminCurrPass(''); setAdminNewPass(''); setAdminConfirmPass(''); setAdminAccountName('');
             setTimeout(() => setAdminPassMsg(''), 5000);

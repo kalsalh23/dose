@@ -1,6 +1,29 @@
 -- دوال تغيير كلمة المرور والحساب للوحة الإدارة
 -- شغّل هذا السكربت في Supabase Dashboard → SQL Editor
 
+-- إنشاء جدول الحسابات الإدارية إذا لم يكن موجوداً
+CREATE TABLE IF NOT EXISTS admin_accounts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  username text UNIQUE NOT NULL,
+  password text NOT NULL,
+  account_name text,
+  role text DEFAULT 'owner',
+  is_active boolean DEFAULT true,
+  created_at timestamptz DEFAULT now(),
+  updated_at timestamptz DEFAULT now()
+);
+
+-- إنشاء جدول جلسات المشرفين إذا لم يكن موجوداً
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  admin_id uuid REFERENCES admin_accounts(id) ON DELETE CASCADE,
+  token text UNIQUE NOT NULL,
+  expires_at timestamptz NOT NULL,
+  is_active boolean DEFAULT true,
+  created_at timestamptz DEFAULT now()
+);
+
+-- دالة تغيير كلمة المرور (يدعم bcrypt والنص العادي)
 CREATE OR REPLACE FUNCTION admin_change_password(
   p_token text,
   p_current_password text,
@@ -9,9 +32,10 @@ CREATE OR REPLACE FUNCTION admin_change_password(
 RETURNS void AS $$
 DECLARE
   v_admin_id uuid;
+  v_stored_password text;
 BEGIN
   -- التحقق من صلاحية التوكن
-  SELECT id INTO v_admin_id
+  SELECT admin_id INTO v_admin_id
   FROM admin_sessions
   WHERE token = p_token
     AND expires_at > now()
@@ -21,16 +45,24 @@ BEGIN
     RAISE EXCEPTION 'جلسة غير صالحة أو منتهية';
   END IF;
 
-  -- التحقق من كلمة المرور الحالية
-  IF NOT EXISTS (
-    SELECT 1 FROM admin_accounts
-    WHERE id = v_admin_id
-      AND password = crypt(p_current_password, password)
+  -- جلب كلمة المرور المخزنة
+  SELECT password INTO v_stored_password
+  FROM admin_accounts
+  WHERE id = v_admin_id;
+
+  IF v_stored_password IS NULL THEN
+    RAISE EXCEPTION 'الحساب غير موجود';
+  END IF;
+
+  -- التحقق من كلمة المرور الحالية (يدعم bcrypt والنص العادي)
+  IF NOT (
+    v_stored_password = p_current_password OR
+    v_stored_password = crypt(p_current_password, v_stored_password)
   ) THEN
     RAISE EXCEPTION 'كلمة المرور الحالية غير صحيحة';
   END IF;
 
-  -- تحديث كلمة المرور
+  -- تحديث كلمة المرور (تخزين مشفرة بـ bcrypt)
   UPDATE admin_accounts
   SET password = crypt(p_new_password, gen_salt('bf')),
       updated_at = now()
@@ -38,6 +70,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
+-- دالة تحديث اسم الحساب
 CREATE OR REPLACE FUNCTION admin_update_account(
   p_token text,
   p_account_name text
@@ -47,7 +80,7 @@ DECLARE
   v_admin_id uuid;
 BEGIN
   -- التحقق من صلاحية التوكن
-  SELECT id INTO v_admin_id
+  SELECT admin_id INTO v_admin_id
   FROM admin_sessions
   WHERE token = p_token
     AND expires_at > now()
