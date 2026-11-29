@@ -165,17 +165,28 @@ export default function AdminApp() {
         const fresh = rows.filter((o) => o.status === 'pending' && !seenRef.current.has(o.order_number));
         if (fresh.length > 0 && !firstScan.current) {
           const o = fresh[0];
-          /* منع إرسال نفس الإشعار أكثر من مرة لنفس الطلب خلال 30 ثانية */
-          if (lastSentOrderRef.current === o.id) {
+          /* منع الإرسال المكرر عبر التبويبات باستخدام localStorage (يشارك بين 모든 التبويبات المفتوحة) */
+          const now = Date.now();
+          const last = localStorage.getItem('dose_last_push_order');
+          let lastOrderId: number | null = null;
+          let lastTime = 0;
+          try {
+            const parsed = JSON.parse(last || 'null');
+            if (parsed && parsed.orderId && parsed.ts) {
+              lastOrderId = parsed.orderId;
+              lastTime = parsed.ts;
+            }
+          } catch {}
+          if (lastOrderId === o.id && now - lastTime < 30000) {
             seenRef.current.add(o.order_number);
             setNewOrdersCount(rows.filter((o) => o.status === 'pending').length);
             rows.forEach((ord) => seenRef.current.add(ord.order_number));
             localStorage.setItem('dose_seen_orders', JSON.stringify([...seenRef.current].slice(-500)));
             return;
           }
+          /* تسجيل آخر طلب أُرسل إشعار له في localStorage للمشاركة بين التبويبات */
+          try { localStorage.setItem('dose_last_push_order', JSON.stringify({ orderId: o.id, ts: now })); } catch {}
           lastSentOrderRef.current = o.id;
-          /* مسح القفل بعد 30 ثانية للسماح بإشعارات جديدة لنفس الطلب إن تكررت */
-          setTimeout(() => { if (lastSentOrderRef.current === o.id) lastSentOrderRef.current = null; }, 30000);
           beep();
           setBellShake(Date.now());
           setAlertMsg('🔔 طلب جديد #' + o.order_number + ' — ' + o.customer_name + ' (' + eur(o.total_cents) + ')');
@@ -209,7 +220,27 @@ export default function AdminApp() {
     };
     check();
     const t = setInterval(check, 8000);
-    return () => { stopped = true; clearInterval(t); };
+    /* مزامنة seenRef بين التبويبات المفتوحة لمنع إرسال الإشعار نفسه من عدة تبويبات */
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'dose_seen_orders') {
+        try {
+          const arr = JSON.parse(e.newValue || '[]');
+          if (Array.isArray(arr)) {
+            arr.forEach((n: number) => seenRef.current.add(n));
+          }
+        } catch {}
+      }
+      if (e.key === 'dose_last_push_order') {
+        try {
+          const parsed = JSON.parse(e.newValue || 'null');
+          if (parsed && parsed.orderId) {
+            lastSentOrderRef.current = parsed.orderId;
+          }
+        } catch {}
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => { stopped = true; clearInterval(t); window.removeEventListener('storage', onStorage); };
   }, [token]);
 
   if (!token) return <AdminLogin onLogged={(t, r) => {
