@@ -729,15 +729,20 @@ function SalesTab({ token }: { token: string }) {
     const rw = rewards.find((r) => (r.name_ar || '').trim() === key);
     return rw && Number(rw.price_cents) > 0 ? Number(rw.price_cents) : null;
   };
-  /* سعر الجرد لطلب هدية: من reward_price_cents (إن وُجد) أو من اسم المكافأة في الأصناف */
+  /* سعر الجهد لطلب هدية: مجموع أسعار كل صنف من المكافآت (حسب الاسم) مضروباً في الكمية، أو reward_price_cents إن وُجد */
   const giftPrice = (o: any): number | null => {
     if (o.reward_price_cents != null && Number(o.reward_price_cents) > 0) return Number(o.reward_price_cents);
     const items = (o.items ?? []) as any[];
+    let total = 0;
+    let found = false;
     for (const it of items) {
       const p = rewardPriceByName(it.name_ar);
-      if (p != null) return p;
+      if (p != null) {
+        total += p * (Number(it.qty) || 1);
+        found = true;
+      }
     }
-    return null;
+    return found ? total : null;
   };
 
   const isReward = (o: any) => !!(o.is_reward || o.is_redemption || o.reward_code || o.promo_type === 'reward' || Number(o.total_cents) === 0);
