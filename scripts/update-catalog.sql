@@ -3,7 +3,7 @@ create or replace function public.get_catalog()
 returns jsonb language sql stable security definer set search_path = public as $function$
   select jsonb_build_object(
     'categories', (select coalesce(jsonb_agg(x order by x.sort_order), '[]'::jsonb) from (
-        select c.id, c.slug, c.name_ar, c.emoji, c.sort_order
+        select c.id, c.slug, c.name_ar, c.emoji, c.sort_order, c.image_url
         from public.categories c
         where exists (select 1 from public.products p where p.category_id = c.id and p.is_active)) x),
     'products', (select coalesce(jsonb_agg(x order by x.sort_order), '[]'::jsonb) from (
