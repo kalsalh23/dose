@@ -1507,10 +1507,10 @@ function RewardsTab({ token }: { token: string }) {
                 </select>
               </Field>
               <Field label="النقاط المطلوبة"><input type="number" className={inputCls} value={edit.points_cost} onChange={(e) => setEdit({ ...edit, points_cost: +e.target.value })} /></Field>
-              <Field label="سعر الجرد (ل.س) — لا يظهر للزبون">
-                <input type="number" min="0" className={inputCls} value={edit.price_cents ?? 0} onChange={(e) => setEdit({ ...edit, price_cents: +e.target.value })} placeholder="0" />
+              <Field label="سعر الجرد (ل.س) — تلقائي من المنتج">
+                <input className={`${inputCls} bg-neutral-100 text-neutral-500`} value={edit.price_cents ?? 0} readOnly tabIndex={-1} />
               </Field>
-              <p className="text-[10px] font-bold text-neutral-400">سعر المكافأة لأغراض الجرد والمحاسبة فقط — لا يظهر للزبون</p>
+              <p className="text-[10px] font-bold text-neutral-400">يُدرَج السعر تلقائيًا حسب المنتج المختار — لا يُدخل يدويًا</p>
               <Field label="عدد أيام الاستبدال">
                 <input type="number" min="0" className={inputCls} value={edit.redemption_days ?? ''} onChange={(e) => setEdit({ ...edit, redemption_days: e.target.value })} placeholder="مثال: 7" />
               </Field>
