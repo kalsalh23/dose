@@ -1517,6 +1517,11 @@ function AccountPage({ session, myData, waNumber, pushEnabled, onTogglePush, onL
             على الآيفون: الإشعارات تعمل فقط بعد إضافة التطبيق للشاشة الرئيسية من Safari (مجاناً، iOS 16.4+). otherwise توصللك رسايل الواتساب مجاناً.
           </p>
         )}
+        {!pushEnabled && (
+          <p className="mx-auto mt-1 text-[9px] font-bold text-[#94826A] leading-relaxed text-center max-w-[85%]">
+            فعّل الإشعارات الفورية أعلاه ليصلك إشعار عند اقترابك من المحل (مجاناً).
+          </p>
+        )}
         <button onClick={() => setConfirmLogout(true)}
           className="flex w-full items-center justify-between rounded-[1.4rem] bg-[#E3E9C8] p-4 transition active:scale-[.98]">
           <span className="flex items-center gap-3 text-sm font-extrabold text-[#C4482E]">
@@ -1758,12 +1763,29 @@ export default function CustomerApp() {
   };
 
   /* إشعار الاقتراب من المحل: فحص موقع الزبون كل 90 ثانية أثناء التصفح — بلا تخزين للإحداثيات */
+  const [geoNotified, setGeoNotified] = useState(false);
   const refreshRef = useRef(refresh);
   useEffect(() => { refreshRef.current = refresh; });
   useEffect(() => {
     if (!session?.token) return;
+    if (!pushEnabled) { setGeoNotified(false); return; }
     let stopped = false;
+    const askGeo = async () => {
+      try {
+        if (!navigator.geolocation) return;
+        await new Promise<void>((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(
+            () => resolve(),
+            (err) => reject(err),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+          );
+        });
+        setGeoNotified(true);
+      } catch { setGeoNotified(false); }
+    };
+    void askGeo();
     const check = async () => {
+      if (stopped || !pushEnabled) return;
       try {
         const loc = await getCurrentLocation();
         if (stopped) return;
@@ -1774,7 +1796,7 @@ export default function CustomerApp() {
     const t0 = setTimeout(check, 15000);
     const iv = setInterval(check, 90000);
     return () => { stopped = true; clearTimeout(t0); clearInterval(iv); };
-  }, [session?.token]);
+  }, [session?.token, pushEnabled]);
 
   const startOrder = (lines: CartLine[]) => {
     if (!lines.length) { show('سلتك فارغة'); return; }
