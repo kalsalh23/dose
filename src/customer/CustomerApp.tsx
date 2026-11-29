@@ -2041,30 +2041,6 @@ function LocationModal({ onDone, onClose, onBack }: { onDone: (loc: { lat: numbe
   );
 }
 
-/* ============================ بطاقة كود الخصم (استخدام / عدم الاستخدام) ============================ */
-function PromoChoiceModal({ code, disc, where, busy, onUse, onSkip }: {
-  code: string; disc: string; where: string; busy: boolean; onUse: () => void; onSkip: () => void;
-}) {
-  return (
-    <div className="fixed inset-0 z-[125] grid place-items-center bg-black/50 p-4 backdrop-blur-sm anim-fade">
-      <div className="w-full max-w-sm rounded-[2rem] bg-white p-6 text-center shadow-2xl anim-pop">
-        <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#E3E9C8] text-[#5C6B3C]"><Icon name="gift" size={28} /></span>
-        <h3 className="mt-3 text-lg font-black text-[#26301C]">لديك كود خصم 🎉</h3>
-        <p className="mt-3 rounded-2xl bg-[#F1DCB0] px-4 py-2.5 font-mono text-2xl font-black tracking-[.3em] text-[#26301C]" dir="ltr">{code}</p>
-        <p className="mt-2 text-sm font-extrabold text-[#7C8F52]">استخدمه الآن واحصل على خصم {disc}% {where}</p>
-        <button onClick={onUse} disabled={busy}
-          className="mt-5 w-full rounded-full bg-gradient-to-l from-[#EAC98F] to-[#D9B171] py-3.5 text-base font-black text-[#26301C] shadow-lg shadow-[#8a6a48]/35 transition active:scale-[.98] disabled:opacity-50">
-          {busy ? 'جارٍ التطبيق…' : 'استخدام الكود'}
-        </button>
-        <button onClick={onSkip} disabled={busy}
-          className="mt-3 w-full rounded-full bg-neutral-100 py-3 text-sm font-black text-neutral-600 transition active:scale-[.98] disabled:opacity-50">
-          عدم الاستخدام
-        </button>
-      </div>
-    </div>
-  );
-}
-
 /* ============================ نافذة الاسم والهاتف — قبل اختيار الاستلام ============================ */
 function ContactModal({ initial, onClose, onDone }: { initial: { name: string; phone: string }; onClose: () => void; onDone: (name: string, phone: string) => void }) {
   const [name, setName] = useState(initial.name);
