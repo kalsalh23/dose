@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { rpc, sb } from '../lib/supabase';
 import type { Ad, CartLine, Catalog, MyData, MyOrder, OrderItem, PopularProduct, Product, PickedAddition, Redemption, Session } from '../lib/types';
 import { eur, fmtDateTime, fmtDateTimeNum, deviceId, getCurrentLocation, urlBase64ToUint8Array, shopStatus, fmtDateNum } from '../lib/utils';
@@ -1939,7 +1939,7 @@ export default function CustomerApp() {
           <Route path="/about" element={<AboutPage catalog={catalog} />} />
           <Route path="/login" element={<LoginPage onLogged={(s) => { save(s); nav('/'); show('أهلًا بك ' + s.customer.full_name, 'ok'); }} />} />
           <Route path="/signup" element={<SignupPage onLogged={(s) => { save(s); nav('/'); show('تم إنشاء حسابك بنجاح', 'ok'); }} />} />
-          <Route path="*" element={<div className="py-20 text-center text-sm font-bold text-[#7C8665]">الصفحة غير موجودة</div>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
