@@ -1216,16 +1216,28 @@ function OrderCard({ o, cur, orderTimeMin }: { o: MyOrder; cur: string; orderTim
             طلب #{o.order_number}
             {isReward && <span className="rounded-full bg-[#D9B171] px-2 py-0.5 text-[9px] font-black text-white">🎁 مكافأة</span>}
           </span>
-          <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
-            o.status === 'pending' ? 'bg-amber-100 text-amber-800' :
-            o.status === 'confirmed' ? 'bg-blue-100 text-blue-800' :
-            o.status === 'preparing' ? 'bg-orange-100 text-orange-800' :
-            o.status === 'ready' ? 'bg-emerald-100 text-emerald-800' :
-            o.status === 'completed' ? 'bg-green-100 text-green-700' :
-            o.status === 'cancelled' ? 'bg-red-100 text-red-700' :
-            o.status === 'out_for_delivery' ? 'bg-indigo-100 text-indigo-800' :
-                                          'bg-neutral-100 text-neutral-600'
-          }`}>
+          <span style={{
+            backgroundColor: o.status === 'pending' ? '#FEF3C7' :
+              o.status === 'confirmed' ? '#DBEAFE' :
+              o.status === 'preparing' ? '#FFEDD5' :
+              o.status === 'ready' ? '#D1FAE5' :
+              o.status === 'completed' ? '#DCFCE7' :
+              o.status === 'cancelled' ? '#FEE2E2' :
+              o.status === 'out_for_delivery' ? '#E0E7FF' :
+                '#F2F2F2',
+            color: o.status === 'pending' ? '#713F12' :
+              o.status === 'confirmed' ? '#1E3A8A' :
+              o.status === 'preparing' ? '#7C2D12' :
+              o.status === 'ready' ? '#064E3B' :
+              o.status === 'completed' ? '#15803D' :
+              o.status === 'cancelled' ? '#B91C1C' :
+              o.status === 'out_for_delivery' ? '#3730A3' :
+                '#4B4B4B',
+            borderRadius: '9999px',
+            padding: '0.625rem 1rem',
+            fontSize: '0.6875rem',
+            fontWeight: '800',
+          }} className="rounded-full px-2.5 py-1 text-[11px] font-extrabold">
             {o.status === 'pending' ? 'قيد المراجعة' :
              o.status === 'confirmed' ? 'مؤكد' :
              o.status === 'preparing' ? 'قيد التحضير' :
