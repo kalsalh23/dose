@@ -4,6 +4,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 
 declare
   o public.orders; bal integer; was_completed boolean;
+  v_is_reward boolean;
   titles jsonb := jsonb_build_object(
     'confirmed','✅ تم تأكيد طلبك','preparing','👨‍🍳 طلبك قيد التحضير',
     'ready','☕ طلبك جاهز','completed','✅ تم إكمال طلبك','cancelled','❌ تم إلغاء طلبك');
@@ -26,20 +27,36 @@ begin
     perform public._record_sales(o.id, false);
   end if;
 
+  v_is_reward := (o.reward_code is not null) or (o.total_cents = 0 and o.source = 'kiosk');
+
   if p_status = 'completed' and not o.points_awarded then
     perform public._award_points(o.customer_id, o.total_points, o.id, 'order#' || o.order_number);
     update public.orders set points_awarded = true where id = o.id;
     select points into bal from public.customers where id = o.customer_id;
-    perform public._notify(o.customer_id, '✅ تم إكمال طلبك',
-      '⭐ حصلت على ' || o.total_points || ' نقطة — رصيدك الحالي: ' || bal || ' نقطة', 'order');
-    begin
-      perform net.http_post(
-        url := 'https://mqstsxuscqbxnyejhixk.supabase.co/functions/v1/push',
-        headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer anon'),
-        body := jsonb_build_object('customer_id', o.customer_id, 'title', '✅ تم إكمال طلبك',
-          'body', '⭐ حصلت على ' || o.total_points || ' نقطة — رصيدك الحالي: ' || bal || ' نقطة'));
-    exception when others then null;
-    end;
+    if v_is_reward then
+      -- طلب هدية (مكافأة): إشعار بدون ذكر النقاط
+      perform public._notify(o.customer_id, '✅ تم إكمال طلبك',
+        'طلب رقم #' || o.order_number || ' — شكرًا لطلبك', 'order');
+      begin
+        perform net.http_post(
+          url := 'https://mqstsxuscqbxnyejhixk.supabase.co/functions/v1/push',
+          headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer anon'),
+          body := jsonb_build_object('customer_id', o.customer_id, 'title', '✅ تم إكمال طلبك',
+            'body', 'طلب رقم #' || o.order_number || ' — شكرًا لطلبك'));
+      exception when others then null;
+      end;
+    else
+      perform public._notify(o.customer_id, '✅ تم إكمال طلبك',
+        '⭐ حصلت على ' || o.total_points || ' نقطة — رصيدك الحالي: ' || bal || ' نقطة', 'order');
+      begin
+        perform net.http_post(
+          url := 'https://mqstsxuscqbxnyejhixk.supabase.co/functions/v1/push',
+          headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer anon'),
+          body := jsonb_build_object('customer_id', o.customer_id, 'title', '✅ تم إكمال طلبك',
+            'body', '⭐ حصلت على ' || o.total_points || ' نقطة — رصيدك الحالي: ' || bal || ' نقطة'));
+      exception when others then null;
+      end;
+    end if;
   elsif p_status = 'cancelled' and o.points_awarded then
     perform public._award_points(o.customer_id, -o.total_points, o.id, 'cancel#' || o.order_number);
     update public.orders set points_awarded = false where id = o.id;
