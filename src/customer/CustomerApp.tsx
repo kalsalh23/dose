@@ -594,17 +594,16 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
       {/* الهيرو */}
       <div className='relative overflow-hidden rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
         {/* حاوية الشرائح — تأثير فتح دفتر كتاب (تقليب صفحات) */}
-        <div className='relative' style={{ perspective: '1400px' }}>
+        <div className='grid'>
           {heroSlides.map((s, i) => {
             const active = i === heroCur;
             return (
               <div key={s.key}
-                className={active ? 'relative p-5' : 'absolute inset-0 p-5'}
+                className='p-5'
                 style={{
-                  transform: active ? 'rotateY(0deg)' : 'rotateY(-180deg)',
-                  transformOrigin: 'left center',
-                  backfaceVisibility: 'hidden',
+                  gridArea: '1 / 1',
                   transition: 'transform 0.7s ease-in-out, opacity 0.7s ease-in-out',
+                  transform: active ? 'scale(1)' : 'scale(1.08)',
                   opacity: active ? 1 : 0,
                   zIndex: active ? 2 : 1,
                   pointerEvents: active ? 'auto' : 'none',
