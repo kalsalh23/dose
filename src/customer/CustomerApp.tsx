@@ -129,8 +129,10 @@ const isStandalonePwa = () =>
   (navigator as any).standalone === true;
 
 async function enablePushNotifications(session: Session): Promise<string> {
-  if (isIosDevice() && !isStandalonePwa()) return 'على الآيفون: أضف التطبيق إلى الشاشة الرئيسية أولًا ثم فعّل الإشعارات';
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return 'غير مدعوم في هذا المتصفح';
+  if (isIosDevice() && !isStandalonePwa()) {
+    return 'لاستقبال الإشعارات على الآيفون (مجاناً): أضف التطبيق إلى الشاشة الرئيسية من Safari (زر المشاركة → «إضافة إلى الشاشة الرئيسية»)، ثم فعّل الإشعارات من الحساب. الإشعارات تعمل على iOS 16.4 فأحدث.';
+  }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return 'المتصفح لا يدعم الإشعارات';
   const perm = Notification.permission;
   if (perm === 'denied') return 'الإشعارات محظورة من إعدادات المتصفح';
   const ask = perm === 'default' ? await Notification.requestPermission() : perm;
@@ -185,9 +187,9 @@ function IosInstallBanner() {
     <div className="mx-auto mt-3 w-fit max-w-[92vw] rounded-2xl bg-[#E3E9C8] px-4 py-3 text-[11px] font-bold leading-relaxed text-[#414D36] shadow anim-rise">
       <div className="flex items-start gap-2">
         <Icon name="bell" size={15} className="mt-0.5 flex-none" />
-        <p>
-          لتفعيل الإشعارات على الآيفون: افتح التطبيق في <b>Safari</b> ← اضغط زر المشاركة ↑ ←
-          «إضافة إلى الشاشة الرئيسية» ← إضافة، ثم فعّل الإشعارات من الحساب.
+        <p className="leading-relaxed">
+          لتشغيل الإشعارات على الآيفون (مجاني): افتح التطبيق في <b>Safari</b> ← اضغط زر المشاركة ↑ ←
+          «إضافة إلى الشاشة الرئيسية» ← إضافة. الإشعارات تعمل على iOS 16.4 فأحدث بعد التثبيت.
         </p>
         <button onClick={close} className="flex-none rounded-full bg-white/70 p-1 text-[#7C8665]" aria-label="إغلاق">
           <Icon name="x" size={13} />
@@ -1509,6 +1511,11 @@ function AccountPage({ session, myData, waNumber, pushEnabled, onTogglePush, onL
             {pushEnabled ? 'مفعّلة — اضغط للتعطيل' : 'معطّلة — اضغط للتفعيل'}
           </span>
         </button>
+        {isIosDevice() && (
+          <p className="mx-auto mt-1 text-[9px] font-bold text-[#94826A] leading-relaxed text-center max-w-[85%]">
+            على الآيفون: الإشعارات تعمل فقط بعد إضافة التطبيق للشاشة الرئيسية من Safari (مجاناً، iOS 16.4+). otherwise توصللك رسايل الواتساب مجاناً.
+          </p>
+        )}
         <button onClick={() => setConfirmLogout(true)}
           className="flex w-full items-center justify-between rounded-[1.4rem] bg-[#E3E9C8] p-4 transition active:scale-[.98]">
           <span className="flex items-center gap-3 text-sm font-extrabold text-[#C4482E]">

@@ -2,14 +2,40 @@
   "name": "Dose Cafe",
   "short_name": "Dose Cafe",
   "description": "منصة Dose Coffee & More — اطلب، اجمع النقاط، واستبدلها بمكافآت",
-  "start_url": "/app",
+  "start_url": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#E9EDD6",
   "theme_color": "#414D36",
   "dir": "rtl",
   "lang": "ar",
+  "scope": "/",
+  "categories": ["food", "shopping"],
   "icons": [
+    { "src": "/logo.jpg", "sizes": "48x48", "type": "image/jpeg" },
+    { "src": "/logo.jpg", "sizes": "72x72", "type": "image/jpeg" },
+    { "src": "/logo.jpg", "sizes": "96x96", "type": "image/jpeg" },
+    { "src": "/logo.jpg", "sizes": "128x128", "type": "image/jpeg" },
+    { "src": "/logo.jpg", "sizes": "144x144", "type": "image/jpeg" },
+    { "src": "/logo.jpg", "sizes": "152x152", "type": "image/jpeg" },
     { "src": "/logo.jpg", "sizes": "192x192", "type": "image/jpeg" },
+    { "src": "/logo.jpg", "sizes": "384x384", "type": "image/jpeg" },
     { "src": "/logo.jpg", "sizes": "512x512", "type": "image/jpeg" }
+  ],
+  "shortcuts": [
+    {
+      "name": "الطلبات",
+      "short_name": "الطلبات",
+      "url": "/orders",
+      "description": "عرض طلباتك",
+      "icons": [{ "src": "/logo.jpg", "sizes": "192x192" }]
+    },
+    {
+      "name": "القائمة",
+      "short_name": "القائمة",
+      "url": "/",
+      "description": "تصفح المنيو",
+      "icons": [{ "src": "/logo.jpg", "sizes": "192x192" }]
+    }
   ]
 }
