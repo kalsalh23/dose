@@ -1914,9 +1914,9 @@ export default function CustomerApp() {
         <FulfillmentModal
           onClose={() => setFlow({ step: null, lines: [] })}
           onPick={(f) => {
-            if (f === 'delivery') setFlow((s) => ({ ...s, step: 'location', fulfillment: 'delivery' }));
-            else if (promoCode && promoDisc && promoEligibleSubtotal(flow.lines) > 0) setFlow((s) => ({ ...s, step: 'promo', fulfillment: 'pickup' }));
-            else setFlow((s) => ({ ...s, step: 'review', fulfillment: 'pickup' }));
+            const applyPromo = !!(promoCode && promoDisc && promoEligibleSubtotal(flow.lines) > 0);
+            if (f === 'delivery') setFlow((s) => ({ ...s, step: 'location', fulfillment: 'delivery', usePromo: applyPromo }));
+            else setFlow((s) => ({ ...s, step: 'review', fulfillment: 'pickup', usePromo: applyPromo }));
           }} />
       )}
       {flow.step === 'location' && (
@@ -1924,14 +1924,9 @@ export default function CustomerApp() {
           onClose={() => setFlow({ step: null, lines: [] })}
           onBack={() => setFlow((s) => ({ ...s, step: 'fulfillment' }))}
           onDone={(loc) => {
-            if (promoCode && promoDisc && promoEligibleSubtotal(flow.lines) > 0) setFlow((s) => ({ ...s, step: 'promo', loc }));
-            else setFlow((s) => ({ ...s, step: 'review', loc }));
+            const applyPromo = !!(promoCode && promoDisc && promoEligibleSubtotal(flow.lines) > 0);
+            setFlow((s) => ({ ...s, step: 'review', loc, usePromo: applyPromo }));
           }} />
-      )}
-      {flow.step === 'promo' && (
-        <PromoChoiceModal code={promoCode} disc={promoDisc} where={promoWhereLabel()} busy={pinBusyConfirm}
-          onUse={() => { setFlow((st) => ({ ...st, step: 'review', usePromo: true })); }}
-          onSkip={() => { setFlow((st) => ({ ...st, step: 'review', usePromo: false })); }} />
       )}
       {flow.step === 'review' && (
         <ConfirmOrderModal
