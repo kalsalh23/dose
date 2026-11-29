@@ -697,6 +697,7 @@ function SalesTab({ token }: { token: string }) {
   const { busy: expBusy, wrap: expWrap } = useAdminAction();
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
   const [showMoreOrders, setShowMoreOrders] = useState(false);
+  const [rewards, setRewards] = useState<any[]>([]);
 
   const todayStr = () => (new Date(Date.now() - new Date().getTimezoneOffset() * 60000)).toISOString().slice(0, 10);
   const dates = (r: SalesRange) => {
@@ -715,10 +716,29 @@ function SalesTab({ token }: { token: string }) {
       const r = await arpc<any>('admin_sales_report', { p_token: token, p_from: f, p_to: t });
       setData(r); setLoaded(true);
       arpc<any[]>('admin_list_expenses', { p_token: token, p_from: f, p_to: t }).then((ex) => setExpenses(ex ?? [])).catch(() => setExpenses([]));
+      arpc<any[]>('admin_list_rewards', { p_token: token }).then((rw) => setRewards(rw ?? [])).catch(() => setRewards([]));
     } catch { setLoaded(false); }
   }, [token, range, from, to]);
 
   useEffect(() => { load(); }, [load]);
+
+  /* خريطة اسم المكافأة → سعر الجرد، لربط طلبات الهدايا بسعرها المدخل في الخلفية */
+  const rewardPriceByName = (nameAr: string): number | null => {
+    const key = (nameAr || '').trim();
+    if (!key) return null;
+    const rw = rewards.find((r) => (r.name_ar || '').trim() === key);
+    return rw && Number(rw.price_cents) > 0 ? Number(rw.price_cents) : null;
+  };
+  /* سعر الجرد لطلب هدية: من reward_price_cents (إن وُجد) أو من اسم المكافأة في الأصناف */
+  const giftPrice = (o: any): number | null => {
+    if (o.reward_price_cents != null && Number(o.reward_price_cents) > 0) return Number(o.reward_price_cents);
+    const items = (o.items ?? []) as any[];
+    for (const it of items) {
+      const p = rewardPriceByName(it.name_ar);
+      if (p != null) return p;
+    }
+    return null;
+  };
 
   const isReward = (o: any) => !!(o.is_reward || o.is_redemption || o.reward_code || o.promo_type === 'reward' || Number(o.total_cents) === 0);
   const ordersAll = (data?.orders ?? []) as any[];
@@ -892,9 +912,9 @@ function SalesTab({ token }: { token: string }) {
                           <td className="p-3 text-sm font-bold text-neutral-700">{o.customer_name || '—'}</td>
                           <td className="p-3 font-bold text-coffee-900">
                             {isReward(o)
-                              ? (o.reward_price_cents != null && Number(o.reward_price_cents) > 0
+                              ? (giftPrice(o) != null
                                 ? <>
-                                  {money(o.reward_price_cents)} <span className="text-[10px] font-bold text-[#6D28D9]">🎁</span>
+                                  {money(giftPrice(o))} <span className="text-[10px] font-bold text-[#6D28D9]">🎁</span>
                                 </>
                                 : <><span className="text-[10px] font-bold text-[#6D28D9]">مجاني 🎁</span></>)
                               : money(o.total_cents)}
