@@ -590,13 +590,6 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
         <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
         <div className='pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-white/5 blur-2xl' />
 
-        {/* عدّاد الشرائح */}
-        {heroLen > 1 && (
-          <span dir='ltr' className='absolute left-4 top-4 z-10 rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-black text-white/90 ring-1 ring-white/20 backdrop-blur-sm'>
-            {heroCur + 1} / {heroLen}
-          </span>
-        )}
-
         <div className='relative'>
           <span className='rounded-full bg-white/10 px-3 py-1 text-[10px] font-black text-[#C9D3A8]'>{heroSlide.badge}</span>
           <h2 className='mt-2.5 whitespace-pre-line text-[22px] font-black leading-snug'>{heroSlide.title}</h2>
@@ -615,6 +608,16 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
           </button>
           </div>
         </div>
+
+        {/* نقاط التنقل أسفل الهيرو */}
+        {heroLen > 1 && (
+          <div className='absolute inset-x-0 bottom-3 z-10 flex justify-center gap-1.5'>
+            {heroSlides.map((_, i) => (
+              <button key={i} onClick={() => setHeroIdx(i)} aria-label={'شريحة ' + (i + 1)}
+                className={`h-1.5 rounded-full transition-all ${i === heroCur ? 'w-5 bg-[#C9D3A8]' : 'w-1.5 bg-white/40'}`} />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* البحث */}
