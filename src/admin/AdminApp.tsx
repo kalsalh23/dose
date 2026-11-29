@@ -1530,7 +1530,7 @@ function RewardsTab({ token }: { token: string }) {
 }
 
 /* ============================ الإعلانات ============================ */
-const EMPTY_AD = { id: 0, image_url: '/img/latte.jpg', category_slug: '', description_ar: '', ends_at: '', is_active: true, full_screen: false, show_in_hero: true, popup_after_2min: false };
+const EMPTY_AD = { id: 0, image_url: '/img/latte.jpg', title: '', category_slug: '', description_ar: '', ends_at: '', is_active: true, full_screen: false, show_in_hero: true, popup_after_2min: false };
 function AdsTab({ token }: { token: string }) {
   const [ads, setAds] = useState<any[]>([]);
   const [cats, setCats] = useState<any[]>([]);
@@ -1596,12 +1596,7 @@ function AdsTab({ token }: { token: string }) {
           <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl anim-pop">
             <h3 className="text-base font-extrabold text-coffee-900">{edit.id ? 'تعديل إعلان' : 'إعلان جديد'}</h3>
             <div className="mt-4 space-y-3">
-              <Field label="فئة المنتجات المستهدفة — العنوان يُشتق منها تلقائيًا (مثال: عروض الموهيتو)">
-                <select className={inputCls} value={edit.category_slug ?? ''} onChange={(e) => setEdit({ ...edit, category_slug: e.target.value })}>
-                  <option value="">— اختر الفئة —</option>
-                  {cats.map((c) => <option key={c.slug} value={c.slug}>{c.name_ar}</option>)}
-                </select>
-              </Field>
+              <Field label="عنوان الإعلان"><input className={inputCls} value={edit.title ?? ''} onChange={(e) => setEdit({ ...edit, title: e.target.value, category_slug: '' })} placeholder="مثال: ☕ عرض الموهيتو" /></Field>
               <Field label="الوصف"><textarea className={`${inputCls} h-20 py-2`} value={edit.description_ar} onChange={(e) => setEdit({ ...edit, description_ar: e.target.value })} placeholder="مثال: عرض حصري على أغلب أصناف الموهيتو" /></Field>
               <div className="grid grid-cols-2 gap-2">
                 <Field label="نشط">
@@ -1631,8 +1626,8 @@ function AdsTab({ token }: { token: string }) {
               <Field label="صورة الإعلان"><ImageUploadField value={edit.image_url} onChange={(url) => setEdit({ ...edit, image_url: url })} folder="ads" /></Field>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <button disabled={busy || !(edit.category_slug ?? '').trim()} onClick={() => wrap(async () => {
-                const ad = { ...edit, ends_at: '' };
+              <button disabled={busy || !(edit.title ?? '').trim()} onClick={() => wrap(async () => {
+                const ad = { ...edit, ends_at: '', category_slug: '' };
                 await arpc('admin_save_ad', { p_token: token, p_ad: ad });
                 setEdit(null); load();
               })}
