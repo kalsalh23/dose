@@ -22,9 +22,9 @@ begin
     update public.orders set completed_at = now() where id = o.id returning * into o;
   end if;
   if p_status = 'completed' and not was_completed then
-    perform public._record_sales(o.id, true);
+    begin perform public._record_sales(o.id, true); exception when others then null; end;
   elsif p_status = 'cancelled' and was_completed then
-    perform public._record_sales(o.id, false);
+    begin perform public._record_sales(o.id, false); exception when others then null; end;
   end if;
 
   v_is_reward := (
@@ -33,7 +33,7 @@ begin
   ) or (o.total_cents = 0 and o.source = 'kiosk');
 
   if p_status = 'completed' and not o.points_awarded then
-    perform public._award_points(o.customer_id, o.total_points, o.id, 'order#' || o.order_number);
+    begin perform public._award_points(o.customer_id, o.total_points, o.id, 'order#' || o.order_number); exception when others then null; end;
     update public.orders set points_awarded = true where id = o.id;
     select points into bal from public.customers where id = o.customer_id;
     if v_is_reward then
@@ -61,7 +61,7 @@ begin
       end;
     end if;
   elsif p_status = 'cancelled' and o.points_awarded then
-    perform public._award_points(o.customer_id, -o.total_points, o.id, 'cancel#' || o.order_number);
+    begin perform public._award_points(o.customer_id, -o.total_points, o.id, 'cancel#' || o.order_number); exception when others then null; end;
     update public.orders set points_awarded = false where id = o.id;
     perform public._notify(o.customer_id, '❌ تم إلغاء طلبك', 'طلب رقم #' || o.order_number, 'order');
     begin
