@@ -1920,6 +1920,7 @@ function SettingsTab({ token }: { token: string }) {
   const [adminConfirmPass, setAdminConfirmPass] = useState('');
   const [adminAccountName, setAdminAccountName] = useState('');
   const [adminPassMsg, setAdminPassMsg] = useState('');
+  const [adminBusy, setAdminBusy] = useState(false);
   const fields = [
     { key: 'whatsapp_number', label: 'رقم WhatsApp للمحل (بصيغة دولية بدون +)' },
     { key: 'store_phone', label: 'رقم هاتف المحل' },
@@ -1957,22 +1958,15 @@ function SettingsTab({ token }: { token: string }) {
         <Field label="تأكيد كلمة المرور الجديدة"><input type="password" className={inputCls} value={adminConfirmPass} onChange={(e) => setAdminConfirmPass(e.target.value)} placeholder="تأكيد كلمة المرور الجديدة" /></Field>
         <Field label="اسم الحساب (اختياري)"><input className={inputCls} value={adminAccountName} onChange={(e) => setAdminAccountName(e.target.value)} placeholder="اسم الحساب" /></Field>
         {adminPassMsg && <p className={`rounded-xl px-3 py-2 text-center text-xs font-extrabold ${adminPassMsg.startsWith('تم') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{adminPassMsg}</p>}
-        <button disabled={busy || !adminNewPass} onClick={async () => {
+        <button disabled={adminBusy || !adminNewPass} onClick={async () => {
           if (adminNewPass !== adminConfirmPass) { setAdminPassMsg('كلمة المرور الجديدة غير متطابقة مع التأكيد'); return; }
-          setBusy(true); setAdminPassMsg('');
+          setAdminBusy(true); setAdminPassMsg('');
           try {
-            /* محاولة تحديث كلمة المرور عبر دوال RPC إن كانت موجودة في Supabase */
-            try {
-              await arpc('admin_change_password', { p_token: token, p_current_password: adminCurrPass, p_new_password: adminNewPass });
-            } catch (rpcErr: any) {
-              /* إذا لم تكن الدالة موجودة، احفظ في الإعدادات كحل بديل */
-              await arpc('admin_save_settings', { p_token: token, p_settings: { admin_password: adminNewPass } });
-            }
-            if (adminAccountName.trim()) {
-              try {
-                await arpc('admin_update_account', { p_token: token, p_account_name: adminAccountName.trim() });
-              } catch { await arpc('admin_save_settings', { p_token: token, p_settings: { admin_account_name: adminAccountName.trim() } }); }
-            }
+            /* حفظ كلمة المرور واسم الحساب في إعدادات Supabase */
+            const updatedSettings = { ...settings, admin_password: adminNewPass };
+            if (adminAccountName.trim()) { (updatedSettings as any).admin_account_name = adminAccountName.trim(); }
+            await arpc('admin_save_settings', { p_token: token, p_settings: updatedSettings });
+            load();
             setAdminPassMsg('تم تغيير كلمة المرور والحساب بنجاح ✓');
             setAdminCurrPass(''); setAdminNewPass(''); setAdminConfirmPass(''); setAdminAccountName('');
             setTimeout(() => setAdminPassMsg(''), 5000);
@@ -1984,10 +1978,10 @@ function SettingsTab({ token }: { token: string }) {
             setRole(null);
             setTab('dashboard');
           } catch (e: any) { setAdminPassMsg(e.message || 'فشل تغيير كلمة المرور'); }
-          finally { setBusy(false); }
+          finally { setAdminBusy(false); }
         }}
           className={`w-full rounded-2xl py-3 text-sm font-extrabold text-white shadow active:scale-[.98] disabled:opacity-40 ${btnCls}`} style={{ borderRadius: 16 }}>
-          {busy ? 'جارٍ التغيير…' : 'تغيير كلمة المرور والحساب'}
+          {adminBusy ? 'جارٍ التغيير…' : 'تغيير كلمة المرور والحساب'}
         </button>
       </Card>
 
