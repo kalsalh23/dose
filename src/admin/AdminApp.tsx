@@ -1892,7 +1892,33 @@ function SettingsTab({ token }: { token: string }) {
           className={`w-full ${btnCls}`} style={{ borderRadius: 16, height: 44 }}>حفظ الإعدادات</button>
       </Card>
 
-      
+      {/* إشعار تجريبي لاختبار وصول الإشعارات على الجهاز (خاصة الآيفون) */}
+      <Card className="space-y-3 mt-4">
+        <h3 className="text-sm font-extrabold text-coffee-900">إشعار تجريبي</h3>
+        <p className="text-[10px] font-bold text-neutral-500">
+          يرسل إشعار اختبار إلى هذا الجهاز عبر نفس النظام المستخدم للإشعارات الفعلية — جرّبه على الآيفون والأندرويد للتأكد من الوصول.
+        </p>
+        <button disabled={busy} onClick={async () => {
+          try {
+            const res = await fetch('https://mqstsxuscqbxnyejhixk.supabase.co/functions/v1/push', {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain' },
+              body: JSON.stringify({
+                admin: true,
+                title: '🔔 إشعار تجريبي',
+                body: 'إذا وصلتك هذه الرسالة، فإشعارات Dose Cafe تعمل على جهازك.',
+              }),
+            });
+            if (res.ok) { alert('تم إرسال الإشعار التجريبي ✓'); }
+            else { alert('فشل الإرسال — رمز 상태: ' + res.status); }
+          } catch (e: any) { alert('خطأ: ' + e.message); }
+        }}
+          className={`w-full rounded-2xl py-3 text-sm font-extrabold text-white shadow active:scale-[.98] disabled:opacity-40 ${btnCls}`} style={{ borderRadius: 16 }}>
+          إرسال إشعار تجريبي لهذا الجهاز
+        </button>
+      </Card>
+
+    
     </div>
   );
 }
