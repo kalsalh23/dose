@@ -504,20 +504,32 @@ function Home({ catalog, openProduct, ads, onOpenAd, selectedCat, onSelectCat, o
   }, [mostOrdered.length]);
 
   const jumpToCat = (slug: string) => setTimeout(() => document.getElementById('cat-' + slug)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  /* هل المنتج مشمول في كود الخصم؟ */
+  const cardPromoEligible = (p: any) => {
+    if (!promoCode || !promoDisc) return false;
+    if (promoScope === 'product') return String(p.id) === String(promoTarget);
+    if (promoScope === 'category') return p.category === promoTarget;
+    return promoScope === 'all';
+  };
+  const cardPromoPrice = (p: any) => Math.round(effPrice(p) * (100 - Number(promoDisc)) / 100);
+
   const renderCard = (p: any, i: number, horizontal = false) => (
     <button key={p.id} onClick={() => openProduct(p)}
-      className={`${horizontal ? 'w-40 flex-none' : 'w-full'} rounded-[1.4rem] bg-white p-2.5 text-right shadow-sm ring-1 ring-[#D5DEB4] transition hover:-translate-y-1 anim-rise`}
+      className={`${horizontal ? 'w-40 flex-none' : 'w-full'} rounded-[1.4rem] ${cardPromoEligible(p) ? 'bg-[#FFF5F2] ring-2 ring-[#C4482E]' : 'bg-white ring-1 ring-[#D5DEB4]'} p-2.5 text-right shadow-sm transition hover:-translate-y-1 anim-rise`}
       style={{ animationDelay: `${i * 20}ms` }}>
       <div className="relative">
         <img src={p.image_url} alt={p.name_ar} loading="lazy" decoding="async" className="h-24 w-full rounded-[1rem] object-cover" />
         {p.is_available === false && <span className="absolute top-1.5 left-1.5 rounded-full bg-[#26301C] px-2 py-0.5 text-[8.5px] font-black text-[#C9D3A8] shadow">نفذت الكمية</span>}
-        {hasOffer(p) && <span className="absolute top-1.5 right-1.5 rounded-full bg-[#C4482E] px-2 py-0.5 text-[8.5px] font-black text-white shadow">عرض</span>}
+        {cardPromoEligible(p) && <span className="absolute top-1.5 right-1.5 rounded-full bg-[#C4482E] px-2 py-0.5 text-[8.5px] font-black text-white shadow">خصم {promoDisc}%</span>}
+        {!cardPromoEligible(p) && hasOffer(p) && <span className="absolute top-1.5 right-1.5 rounded-full bg-[#C4482E] px-2 py-0.5 text-[8.5px] font-black text-white shadow">عرض</span>}
       </div>
       <h3 className="mt-1.5 truncate text-[13px] font-extrabold text-[#26301C]">{p.name_ar}</h3>
       <p className="truncate text-[9.5px] font-semibold uppercase tracking-wide text-[#94826A]">{p.name_en}</p>
       <div className="mt-1 flex items-center justify-between">
         <span className="text-[13px] font-black text-[#26301C]">
-          {hasOffer(p) ? <><span className="text-neutral-400 line-through">{eur(p.price_cents, cur)}</span> {eur(effPrice(p), cur)}</> : eur(p.price_cents, cur)}
+          {cardPromoEligible(p)
+            ? <><span className="text-[11px] text-neutral-400 line-through">{eur(effPrice(p), cur)}</span> <span className="text-[#C4482E]">{eur(cardPromoPrice(p), cur)}</span></>
+            : hasOffer(p) ? <><span className="text-neutral-400 line-through">{eur(p.price_cents, cur)}</span> {eur(effPrice(p), cur)}</> : eur(p.price_cents, cur)}
         </span>
         <span className="grid size-7 place-items-center rounded-full bg-[#C9D3A8] text-[#26301C]"><Icon name="plus" size={13} strokeWidth={3} /></span>
       </div>
