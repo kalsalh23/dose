@@ -1210,8 +1210,8 @@ function OrderCard({ o, cur, orderTimeMin }: { o: MyOrder; cur: string; orderTim
             {isReward && <span className="rounded-full bg-[#D9B171] px-2 py-0.5 text-[9px] font-black text-white">🎁 مكافأة</span>}
           </span>
           <span style={{
-            backgroundColor: orderStatusMeta(o.status).bg,
-            color: orderStatusMeta(o.status).fg,
+            backgroundColor: o.status === 'completed' ? orderStatusMeta(o.status).bg : '#F1DCB0',
+            color: o.status === 'completed' ? orderStatusMeta(o.status).fg : '#26301C',
             borderRadius: '9999px',
             padding: '0.625rem 1rem',
             fontSize: '0.6875rem',
