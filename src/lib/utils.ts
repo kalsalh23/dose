@@ -55,13 +55,14 @@ export const deviceId = (() => {
 export async function getCurrentLocation(): Promise<{ lat: number; lng: number; mapUrl: string }> {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) return reject(new Error('المتصفح لا يدعم تحديد الموقع'));
+    /* تحديد موقع فعلي طازج (بلا تخزين مؤقت) مع مهلة كافية للدقة العالية */
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const lat = pos.coords.latitude, lng = pos.coords.longitude;
         resolve({ lat, lng, mapUrl: `https://maps.google.com/?q=${lat},${lng}` });
       },
       () => reject(new Error('تعذر الحصول على موقعك — تأكد من السماح بالوصول للموقع')),
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
     );
   });
 }
