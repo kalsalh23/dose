@@ -1144,6 +1144,7 @@ const statusInfo = (s: string) => {
     preparing: { label: 'قيد التحضير', color: 'bg-orange-100 text-orange-800' },
     ready: { label: 'مكتمل', color: 'bg-emerald-100 text-emerald-800' },
     out_for_delivery: { label: 'جاري التوصيل', color: 'bg-indigo-100 text-indigo-800' },
+    received: { label: 'تم الاستلام', color: 'bg-emerald-100 text-emerald-800' },
     completed: { label: 'تم التسليم', color: 'bg-green-100 text-green-700' },
     cancelled: { label: 'ملغي', color: 'bg-red-100 text-red-700' },
   };
@@ -1207,7 +1208,7 @@ function OrderCard({ o, cur, orderTimeMin }: { o: MyOrder; cur: string; orderTim
       .map((a: any) => `${a.name_ar} ${Number(a.price_cents) < 0 ? '−' : '+'}${eur(Math.abs(Number(a.price_cents)), cur)}`)
       .join('، ');
   return (
-    <div className={`overflow-hidden rounded-[1.75rem] shadow-sm ${isReward ? 'bg-[#FFF9EC] ring-2 ring-[#EAC98F]' : 'bg-[#E3E9C8]'}`}>
+    <div className={`overflow-hidden rounded-[1.75rem] shadow-sm ${isReward ? 'bg-[#FFF9EC] ring-2 ring-[#EAC98F]' : 'bg-[#F1DCB0]'}`}>
       {/* رأس البطاقة */}
       <div className="p-4">
         <div className="flex items-center justify-between gap-2">

@@ -1977,7 +1977,7 @@ function SecurityTab({ token, setToken, setRole, setTab }: { token: string; setT
             setAdminCurrPass(''); setAdminNewPass(''); setAdminConfirmPass(''); setAdminAccountName('');
             setTimeout(() => setSecurityMsg(''), 5000);
             /* تسجيل الخروج التلقائي بعد التغيير لإعادة الدخول بكلمة المرور الجديدة */
-            try { await rpc('admin_logout', { p_token: token }).catch(() => {}); } catch {}
+            try { await arpc('admin_logout', { p_token: token }).catch(() => {}); } catch {}
             localStorage.removeItem(ADMIN_KEY);
             localStorage.removeItem(ADMIN_ROLE_KEY);
             setToken(null);
