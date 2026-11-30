@@ -1,4 +1,4 @@
-const CACHE = 'dose-v7';
+const CACHE = 'dose-v8';
 const CORE = ['/', '/logo.jpg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
@@ -24,6 +24,8 @@ self.addEventListener('push', (e) => {
     dir: 'rtl',
     lang: 'ar',
     vibrate: [100, 50, 100],
+    tag: d.tag || 'dose-notification',
+    renotify: false,
     data: { url },
   }));
 });
