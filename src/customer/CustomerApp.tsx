@@ -545,7 +545,7 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
   const heroImage = (catalog?.settings?.hero_image_url ?? '').trim();
   const heroActive = catalog?.settings?.hero_active !== 'false';
 
-  /* شرائح الهيرو: الهيرو المخصص (إن مفعّل) + الإعلانات — تتبدّل كل 10 ثوانٍ، والهيرو لا يُخفى أبدًا */
+  /* شرائح الهيرو: الهيرو المخصص أولًا ثم الإعلانات — تتبدّل كل 10 ثوانٍ */
   const heroSlides = useMemo(() => {
     const list: { key: string; image: string; badge: string; title: string; desc: string }[] = [];
     if (heroActive && (heroTitle || heroSubtitle || heroImage || heroBadge)) {
@@ -575,16 +575,16 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
   }, [heroActive, heroTitle, heroSubtitle, heroBadge, heroImage, ads]);
 
   const [heroIdx, setHeroIdx] = useState(0);
+  const heroLen = heroSlides.length;
+  const heroCur = heroIdx % Math.max(1, heroLen);
   /* إعادة ضبط الفهرس عند تغيّر عدد الشرائح */
   useEffect(() => { setHeroIdx(0); }, [heroSlides.length]);
-  /* تبديل تلقائي كل 10 ثوانٍ */
+  /* تبديل تلقائي كل 10 ثوانٍ — يظهر كل شريحة على حدة بغطاء مسح من اليمين */
   useEffect(() => {
-    if (heroSlides.length <= 1) return;
-    const t = setInterval(() => setHeroIdx((i) => (i + 1) % heroSlides.length), 10000);
+    if (heroLen <= 1) return;
+    const t = setInterval(() => setHeroIdx((i) => (i + 1) % heroLen), 10000);
     return () => clearInterval(t);
-  }, [heroSlides.length]);
-  const heroLen = heroSlides.length;
-  const heroCur = heroIdx % heroLen;
+  }, [heroLen]);
   const heroSlide = heroSlides[heroCur];
   /* تحميل الصورة التالية مسبقًا لتبديل سلس */
   useEffect(() => {
