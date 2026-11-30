@@ -1685,7 +1685,13 @@ export default function CustomerApp() {
   }, [welcomeDone]);
   /* الإعلان المنبثق: الإعلان المُختار ليظهر بعد دقيقتين (مع بقاء دعم الإعلانات القديمة) */
   const popupAd = useMemo(() => {
-    const list = catalog?.ads ?? [];
+    const fromSettings = (() => {
+      try {
+        const raw = catalog?.settings?.hero_ads;
+        return raw ? (JSON.parse(raw) as Ad[]) : null;
+      } catch { return null; }
+    })();
+    const list = fromSettings ?? catalog?.ads ?? [];
     return list.find((a) => a.popup_after_2min) ?? list.find((a) => a.full_screen) ?? null;
   }, [catalog]);
   const favorites = useMemo(() => new Set<number>((myData?.favorites ?? []).map((p) => p.id)), [myData]);
@@ -1724,7 +1730,27 @@ export default function CustomerApp() {
     return 'على طلبك كاملًا';
   };
 
-  const ads = catalog?.ads ?? [];
+  const [adsFromTable, setAdsFromTable] = useState<Ad[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    Promise.resolve(
+      sb.from('advertisements')
+        .select('id, image_url, title, description_ar, old_price_cents, new_price_cents, discount_percent, full_screen, show_in_hero, popup_after_2min, category_slug, is_active')
+        .eq('is_active', true)
+    ).then((r) => { if (alive && !r.error && Array.isArray(r.data)) setAdsFromTable(r.data as Ad[]); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  const ads = useMemo<Ad[]>(() => {
+    if (adsFromTable && adsFromTable.length) return adsFromTable;
+    const fromSettings = (() => {
+      try {
+        const raw = catalog?.settings?.hero_ads;
+        return raw ? (JSON.parse(raw) as Ad[]) : null;
+      } catch { return null; }
+    })();
+    return fromSettings ?? catalog?.ads ?? [];
+  }, [adsFromTable, catalog]);
   /* الهيرو: يعرض جميع الإعلانات النشطة (كل إعلان بحجمه على حدة) */
   const heroAds = useMemo(() => ads, [catalog]);
 
