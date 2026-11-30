@@ -545,7 +545,7 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
   const heroImage = (catalog?.settings?.hero_image_url ?? '').trim();
   const heroActive = catalog?.settings?.hero_active !== 'false';
 
-  /* شرائح الهيرو: الهيرو المخصص أولًا ثم الإعلانات النشطة — تتبدّل كل 10 ثوانٍ */
+  /* شرائح الهيرو: الهيرو المخصص أولًا ثم الإعلانات المخصصة للهيرو — تتبدّل كل 10 ثوانٍ */
   const heroSlides = useMemo(() => {
     const list: { key: string; image: string; badge: string; title: string; desc: string }[] = [];
     if (heroActive && (heroTitle || heroSubtitle || heroImage || heroBadge)) {
@@ -558,7 +558,7 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
       });
     }
     for (const a of ads ?? []) {
-      if (a.is_active !== false && a.image_url) {
+      if (a.show_in_hero !== false && a.image_url) {
         list.push({ key: 'ad-' + a.id, image: a.image_url, badge: 'عرض حصري', title: a.title || 'عرض خاص', desc: a.description_ar ?? '' });
       }
     }
@@ -596,7 +596,7 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
   return (
     <div className="anim-rise">
       {/* الهيرو */}
-      <div className='relative overflow-hidden rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
+      <div className='relative overflow-hidden min-h-[320px] md:min-h-[420px] rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
         {/* حاوية الشرائح — تأثير كشف مسح (ستارة تُسحب من اليمين فوق الصورة القديمة) */}
         <div className='flex transition-transform duration-700 ease-in-out'
           style={{ width: `${heroLen * 100}%`, transform: `translateX(-${heroCur * 100}%)` }}>
