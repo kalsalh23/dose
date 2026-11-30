@@ -599,7 +599,7 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
       <div className='relative overflow-hidden rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
         {/* حاوية الشرائح — تأثير كشف مسح (ستارة تُسحب من اليمين فوق الصورة القديمة) */}
         <div className='flex transition-transform duration-700 ease-in-out'
-          style={{ transform: `translateX(-${heroCur * (100 / heroLen)}%)` }}>
+          style={{ width: `${heroLen * 100}%`, transform: `translateX(-${heroCur * 100}%)` }}>
           {heroSlides.map((s, i) => (
             <div key={s.key} className='shrink-0 p-5 relative'
               style={{ width: `${100 / heroLen}%` }}>
