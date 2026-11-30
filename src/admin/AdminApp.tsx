@@ -865,13 +865,15 @@ function SalesTab({ token }: { token: string }) {
   const num = (v: any) => Number(v ?? 0).toLocaleString('en-US');
   const money = (v: any) => num(v) + ' ل.س';
 
-  /* ===== أرقام المحاسبة (كامل الفترة) ===== */
-  const incoming = Number(data?.totals?.total ?? 0);            // المبالغ الداخلة = إيراد الطلبات المدفوعة
+  /* ===== أرقام المحاسبة ===== */
+  /* إجمالي المبيعات (داخلة) يتبع الفلترة (طلبات/هدايا/الكل) — مجموع الطلبات المفلترة */
+  const incoming = filteredOrders.reduce((s, o) => s + (Number((o as any).total_cents) || 0), 0);
+  const incomingFull = Number(data?.totals?.total ?? 0);           // إيراد كامل الفترة (للصافي)
   const redemptionCost = Number(data?.totals?.redemption_cost ?? 0); // تكلفة المكافآت المستبدلة (سعر الجرد)
   const outgoing = Number(data?.totals?.out_value ?? 0) + Number(data?.totals?.redemption_value ?? 0) + redemptionCost; // المبالغ الخارجة = قيمة الهدايا (كيوسك + استبدالات + تكلفة المكافآت للجرد)
   const expensesTotal = expenses.reduce((s, e) => s + Number(e.amount_cents || 0), 0); // المصاريف المسجّلة
-  const net = incoming - outgoing - expensesTotal;             // الصافي بعد الخصم والهدايا والمصاريف
-  const ordersCount = Number(data?.totals?.orders ?? 0);
+  const net = incomingFull - outgoing - expensesTotal;            // الصافي بعد الخصم والهدايا والمصاريف (كامل الفترة)
+  const ordersCount = filteredOrders.length;                       // عدد الطلبات حسب الفلترة
   const giftsTotal = Number(data?.totals?.kiosk_rewards ?? 0) + Number(data?.totals?.redemptions ?? 0) + redemptionCost; // هدايا = كيوسك + استبدالات + تكلفة المكافآت للجرد
 
   /* مبالغ الطلبات والهدايا لعرضها أسفل قائمة الطلبات (وفقًا للفترة المحددة)
