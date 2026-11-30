@@ -545,7 +545,7 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
   const heroImage = (catalog?.settings?.hero_image_url ?? '').trim();
   const heroActive = catalog?.settings?.hero_active !== 'false';
 
-  /* شرائح الهيرو: الهيرو المخصص أولًا ثم الإعلانات — تتبدّل كل 10 ثوانٍ */
+  /* شرائح الهيرو: الهيرو المخصص أولًا ثم الإعلانات النشطة — تتبدّل كل 10 ثوانٍ */
   const heroSlides = useMemo(() => {
     const list: { key: string; image: string; badge: string; title: string; desc: string }[] = [];
     if (heroActive && (heroTitle || heroSubtitle || heroImage || heroBadge)) {
@@ -558,8 +558,8 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
       });
     }
     for (const a of ads ?? []) {
-      if (a.is_active !== false) {
-        list.push({ key: 'ad-' + a.id, image: a.image_url || '/img/latte.jpg', badge: 'عرض حصري', title: a.title || 'عرض خاص', desc: a.description_ar ?? '' });
+      if (a.is_active !== false && a.image_url) {
+        list.push({ key: 'ad-' + a.id, image: a.image_url, badge: 'عرض حصري', title: a.title || 'عرض خاص', desc: a.description_ar ?? '' });
       }
     }
     if (list.length === 0) {
@@ -604,8 +604,8 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
             <div key={s.key} className='shrink-0 p-5 relative'
               style={{ width: `${100 / heroLen}%` }}>
                 <img src={s.image || '/img/latte.jpg'} alt='' decoding='async'
-                  className='absolute inset-0 size-full object-contain' />
-              <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
+                  className='absolute inset-0 size-full object-cover object-center' />
+              <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/60 via-[#3A4531]/40 to-[#414D36]/80' />
               <div className='pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-white/5 blur-2xl' />
               <div className='relative'>
                 <span className='rounded-full bg-white/10 px-3 py-1 text-[10px] font-black text-[#C9D3A8]'>{s.badge}</span>
