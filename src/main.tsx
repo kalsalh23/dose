@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import CustomerApp from './customer/CustomerApp';
 import AdminApp from './admin/AdminApp';
+import OwnerTracker from './track/OwnerTracker';
 import './index.css';
 
 if ('serviceWorker' in navigator) {
@@ -15,6 +16,7 @@ createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route path="/*" element={<CustomerApp />} />
         <Route path="/admin" element={<AdminApp />} />
+        <Route path="/track" element={<OwnerTracker />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>
