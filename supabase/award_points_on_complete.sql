@@ -26,7 +26,7 @@ begin
   end if;
 
   -- تُمنح النقاط فقط عند الإكمال ولم تُمنح سابقاً
-  if v_order_status <> 'contacted' or v_awarded then
+  if v_order_status <> 'completed' or v_awarded then
     return;
   end if;
 
