@@ -1,103 +1,87 @@
 -- دوال تغيير كلمة المرور والحساب للوحة الإدارة
 -- شغّل هذا السكربت في Supabase Dashboard → SQL Editor
 
--- إنشاء جدول الحسابات الإدارية إذا لم يكن موجوداً
-CREATE TABLE IF NOT EXISTS admin_accounts (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  username text UNIQUE NOT NULL,
-  password text NOT NULL,
-  account_name text,
-  role text DEFAULT 'owner',
-  is_active boolean DEFAULT true,
-  created_at timestamptz DEFAULT now(),
-  updated_at timestamptz DEFAULT now()
-);
-
--- إنشاء جدول جلسات المشرفين إذا لم يكن موجوداً
-CREATE TABLE IF NOT EXISTS admin_sessions (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  admin_id uuid REFERENCES admin_accounts(id) ON DELETE CASCADE,
-  token text UNIQUE NOT NULL,
-  expires_at timestamptz NOT NULL,
-  is_active boolean DEFAULT true,
-  created_at timestamptz DEFAULT now()
-);
-
--- دالة تغيير كلمة المرور (يدعم bcrypt والنص العادي)
-CREATE OR REPLACE FUNCTION admin_change_password(
-  p_token text,
+-- دالة تغيير كلمة المرور — تحدّث جدار password_hash في public.admin_users
+create or replace function public.admin_change_password(
+  p_token uuid,
   p_current_password text,
   p_new_password text
 )
-RETURNS void AS $$
-DECLARE
-  v_admin_id uuid;
-  v_stored_password text;
-BEGIN
-  -- التحقق من صلاحية التوكن
-  SELECT admin_id INTO v_admin_id
-  FROM admin_sessions
-  WHERE token = p_token
-    AND expires_at > now()
-    AND is_active = true;
-
-  IF v_admin_id IS NULL THEN
-    RAISE EXCEPTION 'جلسة غير صالحة أو منتهية';
-  END IF;
-
-  -- جلب كلمة المرور المخزنة
-  SELECT password INTO v_stored_password
-  FROM admin_accounts
-  WHERE id = v_admin_id;
-
-  IF v_stored_password IS NULL THEN
-    RAISE EXCEPTION 'الحساب غير موجود';
-  END IF;
-
-  -- التحقق من كلمة المرور الحالية (يدعم bcrypt والنص العادي)
-  IF NOT (
-    v_stored_password = p_current_password OR
-    v_stored_password = crypt(p_current_password, v_stored_password)
-  ) THEN
-    RAISE EXCEPTION 'كلمة المرور الحالية غير صحيحة';
-  END IF;
-
-  -- تحديث كلمة المرور (تخزين مشفرة بـ bcrypt)
-  UPDATE admin_accounts
-  SET password = crypt(p_new_password, gen_salt('bf')),
-      updated_at = now()
-  WHERE id = v_admin_id;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+returns jsonb
+language plpgsql
+security definer
+set search_path to public
+as $$
+declare
+  a public.admin_users;
+begin
+  if not public._valid_admin(p_token) then raise exception 'unauthorized'; end if;
+  select u.* into a from public.admin_users u
+  join public.admin_sessions s on s.admin_id = u.id
+  where s.token = p_token and s.created_at > now() - interval '12 hours';
+  if a.id is null then raise exception 'unauthorized'; end if;
+  if a.password_hash <> encode(extensions.digest('dose:' || p_current_password, 'sha256'), 'hex') then
+    raise exception 'bad_credentials';
+  end if;
+  update public.admin_users
+  set password_hash = encode(extensions.digest('dose:' || p_new_password, 'sha256'), 'hex')
+  where id = a.id;
+  return jsonb_build_object('ok', true);
+end $$;
 
 -- دالة تحديث اسم الحساب
-CREATE OR REPLACE FUNCTION admin_update_account(
-  p_token text,
+create or replace function public.admin_update_account(
+  p_token uuid,
   p_account_name text
 )
-RETURNS void AS $$
-DECLARE
-  v_admin_id uuid;
-BEGIN
-  -- التحقق من صلاحية التوكن
-  SELECT admin_id INTO v_admin_id
-  FROM admin_sessions
-  WHERE token = p_token
-    AND expires_at > now()
-    AND is_active = true;
+returns jsonb
+language plpgsql
+security definer
+set search_path to public
+as $$
+begin
+  if not public._valid_admin(p_token) then raise exception 'unauthorized'; end if;
+  update public.admin_users
+  set username = btrim(p_account_name)
+  where id = (
+    select u.id from public.admin_users u
+    join public.admin_sessions s on s.admin_id = u.id
+    where s.token = p_token and s.created_at > now() - interval '12 hours'
+  );
+  return jsonb_build_object('ok', true);
+end $$;
 
-  IF v_admin_id IS NULL THEN
-    RAISE EXCEPTION 'جلسة غير صالحة أو منتهية';
-  END IF;
+-- دالة تسجيل الخروج
+create or replace function public.admin_logout(p_token uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path to public
+as $$
+begin
+  if not public._valid_admin(p_token) then raise exception 'unauthorized'; end if;
+  delete from public.admin_sessions where token = p_token;
+  return jsonb_build_object('ok', true);
+end $$;
 
-  -- تحديث اسم الحساب
-  UPDATE admin_accounts
-  SET account_name = p_account_name,
-      updated_at = now()
-  WHERE id = v_admin_id;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+-- دالة تسجيل الدخول — تزامن مع النظام الحقيقي
+create or replace function public.admin_login(p_username text, p_password text)
+returns jsonb
+language plpgsql
+security definer
+set search_path to public
+as $$
+declare a public.admin_users; tok uuid;
+begin
+  select * into a from public.admin_users where username = btrim(p_username);
+  if a is null or a.password_hash <> encode(extensions.digest('dose:' || p_password, 'sha256'), 'hex') then
+    raise exception 'bad_credentials';
+  end if;
+  insert into public.admin_sessions (admin_id) values (a.id) returning token into tok;
+  return jsonb_build_object('token', tok, 'username', a.username, 'role', a.role);
+end $$;
 
--- منح صلاحية التنفيذ للدوال
-GRANT EXECUTE ON FUNCTION admin_change_password(text, text, text) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION admin_update_account(text, text) TO anon, authenticated;
+grant execute on function public.admin_change_password(uuid, text, text) to anon, authenticated;
+grant execute on function public.admin_update_account(uuid, text) to anon, authenticated;
+grant execute on function public.admin_logout(uuid) to anon, authenticated;
+grant execute on function public.admin_login(text, text) to anon, authenticated;

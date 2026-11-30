@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, sb } from '../lib/supabase';
-import { eur, fmtDateTimeNum, shopStatus } from '../lib/utils';
+import { eur, fmtDateTimeNum, orderStatusMeta, shopStatus } from '../lib/utils';
 import { Icon, type IconName } from '../components/Icons';
 
 /* ============================================================
@@ -976,20 +976,14 @@ function SalesTab({ token }: { token: string }) {
                           </td>
                           <td className="p-3">
                             <span style={{
-                              backgroundColor: o.status === 'completed' ? '#DCFCE7' : '#F3F4E4',
-                              color: o.status === 'completed' ? '#15803D' : '#4A5A36',
+                              backgroundColor: orderStatusMeta(o.status).bg,
+                              color: orderStatusMeta(o.status).fg,
                               borderRadius: '9999px',
                               padding: '0.5rem 0.75rem',
                               fontSize: '0.6875rem',
                               fontWeight: '800',
                             }} className="rounded-full px-2 py-1 text-[10px] font-extrabold">
-                              {o.status === 'pending' ? 'قيد المراجعة' :
-                               o.status === 'confirmed' ? 'مؤكد' :
-                               o.status === 'preparing' ? 'قيد التحضير' :
-                               o.status === 'ready' ? 'مكتمل' :
-                               o.status === 'completed' ? 'تم التسليم' :
-                               o.status === 'cancelled' ? 'ملغي' :
-                               o.status === 'out_for_delivery' ? 'جاري التوصيل' : o.status}
+                              {orderStatusMeta(o.status).label}
                             </span>
                           </td>
                           <td className="p-3 text-[10px] font-bold text-neutral-500" dir="ltr">

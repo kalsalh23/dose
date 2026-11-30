@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { rpc, sb } from '../lib/supabase';
 import type { Ad, CartLine, Catalog, MyData, MyOrder, OrderItem, PopularProduct, Product, PickedAddition, Redemption, Session } from '../lib/types';
-import { eur, fmtDateTime, fmtDateTimeNum, deviceId, getCurrentLocation, urlBase64ToUint8Array, shopStatus, fmtDateNum } from '../lib/utils';
+import { eur, fmtDateTime, fmtDateTimeNum, deviceId, getCurrentLocation, urlBase64ToUint8Array, shopStatus, fmtDateNum, orderStatusMeta } from '../lib/utils';
 import { buildOrderMessage, waChatLink, whatsapp } from '../lib/whatsapp';
 import { Icon, type IconName } from '../components/Icons';
 
@@ -1217,20 +1217,14 @@ function OrderCard({ o, cur, orderTimeMin }: { o: MyOrder; cur: string; orderTim
             {isReward && <span className="rounded-full bg-[#D9B171] px-2 py-0.5 text-[9px] font-black text-white">🎁 مكافأة</span>}
           </span>
           <span style={{
-            backgroundColor: o.status === 'completed' ? '#DCFCE7' : '#F3F4E4',
-            color: o.status === 'completed' ? '#15803D' : '#4A5A36',
+            backgroundColor: orderStatusMeta(o.status).bg,
+            color: orderStatusMeta(o.status).fg,
             borderRadius: '9999px',
             padding: '0.625rem 1rem',
             fontSize: '0.6875rem',
             fontWeight: '800',
           }} className="rounded-full px-2.5 py-1 text-[11px] font-extrabold">
-            {o.status === 'pending' ? 'قيد المراجعة' :
-             o.status === 'confirmed' ? 'مؤكد' :
-             o.status === 'preparing' ? 'قيد التحضير' :
-             o.status === 'ready' ? 'مكتمل' :
-             o.status === 'completed' ? 'تم التسليم' :
-             o.status === 'cancelled' ? 'ملغي' :
-             o.status === 'out_for_delivery' ? 'جاري التوصيل' : o.status}
+            {orderStatusMeta(o.status).label}
           </span>
         </div>
         <p className="mt-1.5 text-[11.5px] font-bold text-[#6B7357]">

@@ -31,6 +31,20 @@ export const ORDER_STATUS: Record<string, { label: string; color: string }> = {
   cancelled: { label: 'ملغي', color: 'bg-red-100 text-red-700' },
 };
 
+/** ألوان الحالة (hex + تسمية) لاستخدام inline styles في البطاقات */
+export const ORDER_STATUS_META: Record<string, { label: string; bg: string; fg: string }> = {
+  pending: { label: 'قيد المراجعة', bg: '#FEF3C7', fg: '#92400E' },
+  confirmed: { label: 'مؤكد', bg: '#DBEAFE', fg: '#1E40AF' },
+  preparing: { label: 'قيد التحضير', bg: '#FFEDD5', fg: '#9A3412' },
+  ready: { label: 'مكتمل', bg: '#D1FAE5', fg: '#065F46' },
+  out_for_delivery: { label: 'جاري التوصيل', bg: '#E0E7FF', fg: '#3730A3' },
+  completed: { label: 'تم التسليم', bg: '#DCFCE7', fg: '#15803D' },
+  cancelled: { label: 'ملغي', bg: '#FEE2E2', fg: '#991B1B' },
+};
+
+export const orderStatusMeta = (s?: string | null) =>
+  ORDER_STATUS_META[s ?? ''] ?? { label: s || 'قيد المراجعة', bg: '#F3F4E4', fg: '#4A5A36' };
+
 export const deviceId = (() => {
   let d = localStorage.getItem('dose_device');
   if (!d) {
