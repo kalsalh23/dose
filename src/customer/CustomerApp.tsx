@@ -602,7 +602,7 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
           style={{ width: `${heroLen * 100}%`, transform: `translateX(-${heroCur * 100}%)` }}>
           {heroSlides.map((s, i) => (
             <div key={s.key} className='shrink-0 p-5 relative'
-              style={{ width: '100%' }}>
+              style={{ width: `${100 / heroLen}%` }}>
                 <img src={s.image || '/img/latte.jpg'} alt='' decoding='async'
                   className='absolute inset-0 size-full object-contain' />
               <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
