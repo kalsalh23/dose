@@ -1137,7 +1137,6 @@ const statusInfo = (s: string) => {
     ready: { label: 'مكتمل', color: 'bg-emerald-100 text-emerald-800' },
     out_for_delivery: { label: 'جاري التوصيل', color: 'bg-indigo-100 text-indigo-800' },
     received: { label: 'تم الاستلام', color: 'bg-emerald-100 text-emerald-800' },
-    completed: { label: 'تم التسليم', color: 'bg-green-100 text-green-700' },
     cancelled: { label: 'ملغي', color: 'bg-red-100 text-red-700' },
   };
   return map[s] ?? { label: s, color: 'bg-neutral-100 text-neutral-600' };
@@ -1210,8 +1209,8 @@ function OrderCard({ o, cur, orderTimeMin }: { o: MyOrder; cur: string; orderTim
             {isReward && <span className="rounded-full bg-[#D9B171] px-2 py-0.5 text-[9px] font-black text-white">🎁 مكافأة</span>}
           </span>
           <span style={{
-            backgroundColor: o.status === 'completed' ? orderStatusMeta(o.status).bg : '#F1DCB0',
-            color: o.status === 'completed' ? orderStatusMeta(o.status).fg : '#26301C',
+            backgroundColor: '#F1DCB0',
+            color: '#26301C',
             borderRadius: '9999px',
             padding: '0.625rem 1rem',
             fontSize: '0.6875rem',
@@ -1245,9 +1244,6 @@ function OrderCard({ o, cur, orderTimeMin }: { o: MyOrder; cur: string; orderTim
               <span className="flex items-center gap-1 font-black text-[#5C6B3C]"><Icon name="clock" size={11} />{eta}</span>
               {clock && <span className="text-[10.5px] font-bold text-[#7C8F52]" dir="ltr">≈ {clock}</span>}
             </span>} />}
-          {o.status === 'completed' && o.completed_at && (
-            <DetailRow label="وقت التسليم" value={<span dir="ltr">{fmtDateTimeNum(o.completed_at)}</span>} />
-          )}
           {o.customer_name && <DetailRow label="اسم العميل" value={o.customer_name} />}
           {o.customer_phone && <DetailRow label="هاتف العميل" value={
             <a href={`tel:${o.customer_phone}`} className="flex items-center gap-1" dir="ltr"><Icon name="phone" size={11} />{o.customer_phone}</a>} />}

@@ -45,7 +45,7 @@ export interface OrderItem {
 export interface MyOrder {
   id: string; order_number: number; status: string; fulfillment_type: 'pickup' | 'delivery';
   total_cents: number; total_points: number; created_at: string; items: OrderItem[];
-  completed_at?: string | null; points_awarded?: boolean;
+  completed_at?: string | null;
   source?: string | null; customer_name?: string | null;
   customer_phone?: string | null; delivery_map_url?: string | null;
   estimated_delivery_at?: string | null; eta_minutes?: number | null;

@@ -504,7 +504,6 @@ function Dashboard({ token }: { token: string }) {
   /* الأرقام اليومية تُصفّر تلقائياً عند تبديل اليوم — مأخوذة من إحصاءات الخادم الدقيقة */
   const cards: { label: string; value: any; icon: IconName; color: string }[] = [
     { label: 'طلبات حالية', value: stats?.active_orders ?? '—', icon: 'clock', color: 'bg-orange-50 text-orange-700' },
-    { label: 'طلبات مكتملة', value: stats?.completed_orders ?? '—', icon: 'check', color: 'bg-emerald-50 text-emerald-700' },
     { label: 'إجمالي الطلبات', value: stats?.orders ?? '—', icon: 'receipt', color: 'bg-amber-50 text-amber-700' },
     { label: 'العملاء', value: stats?.customers ?? '—', icon: 'users', color: 'bg-blue-50 text-blue-700' },
     { label: 'المبيعات', value: stats != null ? eur(stats.sales_cents, 'ل.س') : '—', icon: 'chart', color: 'bg-green-50 text-green-700' },
@@ -580,7 +579,7 @@ const { busy, wrap } = useAdminAction();
     load();
   });
 
-  const STATUSES = ['pending', 'preparing', 'ready', 'out_for_delivery', 'completed'];
+  const STATUSES = ['pending', 'preparing', 'ready', 'out_for_delivery'];
   const filteredOrders = searchOrderNum
     ? orders.filter((o) => String(o.order_number).includes(searchOrderNum))
     : orders;
@@ -620,14 +619,13 @@ const { busy, wrap } = useAdminAction();
       {filteredOrders.map((o) => {
         const rewardOrder = o.is_reward === true || o.reward_code != null || Number(o.total_cents) === 0;
         return (
-        <Card key={o.id} className={rewardOrder ? '!ring-2 !ring-[#EAC98F] !bg-[#FFF9EC]' : o.status === 'completed' ? '!ring-2 !ring-emerald-400 !bg-emerald-50/70' : o.status === 'pending' ? '!ring-2 !ring-amber-400 !bg-amber-50/60 animate-pulse-slow' : ''}>
+        <Card key={o.id} className={rewardOrder ? '!ring-2 !ring-[#EAC98F] !bg-[#FFF9EC]' : o.status === 'pending' ? '!ring-2 !ring-amber-400 !bg-amber-50/60 animate-pulse-slow' : ''}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="text-sm font-black text-coffee-900">#{o.order_number}</span>
               {rewardOrder && <span className="ms-2 rounded-full bg-[#D9B171] px-2.5 py-1 text-[10px] font-black text-white">🎁 مكافأة</span>}
               {o.status === 'pending' && <span className="ms-2 rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-black text-amber-950">جديد — بانتظار المعالجة</span>}
               <span className={`ms-2 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${statusChip(o.status)}`}>{statusLabel(o.status)}</span>
-              {o.points_awarded && <span className="ms-1 rounded-full bg-green-50 px-2 py-1 text-[10px] font-extrabold text-green-700">⭐ منحت</span>}
               {['pending', 'preparing', 'ready', 'out_for_delivery'].includes(o.status) && (
                 orderEta(o) > 0
                   ? <span className="ms-1 rounded-full bg-[#C9D3A8] px-2 py-1 text-[10px] font-extrabold text-[#26301C]">⏱️ {orderEta(o)} دقيقة</span>
@@ -682,8 +680,8 @@ const { busy, wrap } = useAdminAction();
   );
 }
 
-const statusLabel = (s: string) => ({ pending: 'قيد المراجعة', confirmed: 'مؤكد', preparing: 'قيد التحضير', ready: 'مكتمل', out_for_delivery: 'جاري التوصيل', completed: 'تم التسليم', cancelled: 'ملغي' } as any)[s] ?? s;
-const statusChip = (s: string) => ({ pending: 'bg-amber-100 text-amber-800', confirmed: 'bg-blue-100 text-blue-800', preparing: 'bg-orange-100 text-orange-800', ready: 'bg-teal-100 text-teal-800', out_for_delivery: 'bg-indigo-100 text-indigo-800', completed: 'bg-green-100 text-green-700', cancelled: 'bg-red-100 text-red-700' } as any)[s] ?? 'bg-neutral-100';
+const statusLabel = (s: string) => ({ pending: 'قيد المراجعة', confirmed: 'مؤكد', preparing: 'قيد التحضير', ready: 'مكتمل', out_for_delivery: 'جاري التوصيل', cancelled: 'ملغي' } as any)[s] ?? s;
+const statusChip = (s: string) => ({ pending: 'bg-amber-100 text-amber-800', confirmed: 'bg-blue-100 text-blue-800', preparing: 'bg-orange-100 text-orange-800', ready: 'bg-teal-100 text-teal-800', out_for_delivery: 'bg-indigo-100 text-indigo-800', cancelled: 'bg-red-100 text-red-700' } as any)[s] ?? 'bg-neutral-100';
 
 /* ============================ المبيعات ============================ */
 type SalesRange = 'today' | 'week' | 'month' | 'custom';
