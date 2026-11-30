@@ -596,7 +596,7 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
   return (
     <div className="anim-rise">
       {/* الهيرو */}
-      <div className='relative overflow-hidden min-h-[320px] md:min-h-[420px] rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
+      <div className='relative overflow-hidden rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
         {/* حاوية الشرائح — تأثير كشف مسح (ستارة تُسحب من اليمين فوق الصورة القديمة) */}
         <div className='flex transition-transform duration-700 ease-in-out'
           style={{ width: `${heroLen * 100}%`, transform: `translateX(-${heroCur * 100}%)` }}>
