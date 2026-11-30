@@ -598,10 +598,10 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
       {/* الهيرو */}
       <div className='relative overflow-hidden rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
         {/* الشريحة الحالية فقط — تتلاشى عند التبديل (لا إزاحة ولا طبقات) */}
-        <div key={heroSlide.key} className='p-5 relative cursor-pointer anim-fade'
+        <div key={heroSlide.key} className='p-5 relative cursor-pointer hero-slide-in'
           onClick={() => heroSlide.ad && onOpenAd(heroSlide.ad)}>
           <img src={heroSlide.image || '/img/latte.jpg'} alt='' decoding='async'
-            className='absolute inset-0 size-full object-cover object-center' />
+            className='absolute inset-0 size-full object-cover object-center hero-kenburns' />
           <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/60 via-[#3A4531]/40 to-[#414D36]/80' />
           <div className='pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-white/5 blur-2xl' />
           <div className='relative'>

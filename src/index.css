@@ -57,6 +57,12 @@ body {
 }
 .hero-kenburns { animation: hero-kenburns 6s ease-in-out infinite; will-change: transform; }
 
+@keyframes hero-slide-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.hero-slide-in { animation: hero-slide-in .6s cubic-bezier(.22,.8,.3,1) both; }
+
 .welcome-progress-bar {
   height: 3px;
   background: rgba(92, 107, 60, 0.15);
