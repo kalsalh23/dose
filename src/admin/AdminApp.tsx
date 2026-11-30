@@ -1966,26 +1966,19 @@ function SecurityTab({ token, setToken, setRole, setTab }: { token: string; setT
       <h2 className="mb-3 text-base font-extrabold text-coffee-900">الأمان — تغيير كلمة المرور والحساب</h2>
       <Card className="space-y-3">
         <p className="text-[10px] font-bold text-neutral-500">يمكن لصاحب المحل تعديل اسم الحساب وكلمة مرور لوحة الإدارة. يتم تسجيل الخروج تلقائياً بعد التغيير لإعادة الدخول بالبيانات الجديدة.</p>
-        <Field label="اسم الحساب (اختياري)"><input className={inputCls} value={adminAccountName} onChange={(e) => setAdminAccountName(e.target.value)} placeholder="اسم الحساب" /></Field>
+        <Field label="اسم الحساب (إجباري)"><input className={inputCls} value={adminAccountName} onChange={(e) => setAdminAccountName(e.target.value)} placeholder="اسم الحساب" /></Field>
         <Field label="كلمة المرور الحالية"><input type="password" className={inputCls} value={adminCurrPass} onChange={(e) => setAdminCurrPass(e.target.value)} placeholder="كلمة المرور الحالية" /></Field>
         <Field label="كلمة المرور الجديدة"><input type="password" className={inputCls} value={adminNewPass} onChange={(e) => setAdminNewPass(e.target.value)} placeholder="كلمة المرور الجديدة" /></Field>
         <Field label="تأكيد كلمة المرور الجديدة"><input type="password" className={inputCls} value={adminConfirmPass} onChange={(e) => setAdminConfirmPass(e.target.value)} placeholder="تأكيد كلمة المرور الجديدة" /></Field>
         {securityMsg && <p className={`rounded-xl px-3 py-2 text-center text-xs font-extrabold ${securityMsg.startsWith('تم') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{securityMsg}</p>}
-        <button disabled={securityBusy || !adminNewPass} onClick={async () => {
+        <button disabled={securityBusy || !adminNewPass || !adminAccountName.trim()} onClick={async () => {
+          if (!adminAccountName.trim()) { setSecurityMsg('اسم الحساب إجباري'); return; }
           if (adminNewPass !== adminConfirmPass) { setSecurityMsg('كلمة المرور الجديدة غير متطابقة مع التأكيد'); return; }
           setSecurityBusy(true); setSecurityMsg('');
           try {
             /* تغيير كلمة المرور واسم الحساب عبر دوال RPC */
-            try {
-              await arpc('admin_change_password', { p_token: token, p_current_password: adminCurrPass, p_new_password: adminNewPass });
-            } catch (rpcErr: any) {
-              await arpc('admin_save_settings', { p_token: token, p_settings: { admin_password: adminNewPass } });
-            }
-            if (adminAccountName.trim()) {
-              try {
-                await arpc('admin_update_account', { p_token: token, p_account_name: adminAccountName.trim() });
-              } catch { await arpc('admin_save_settings', { p_token: token, p_settings: { admin_account_name: adminAccountName.trim() } }); }
-            }
+            await arpc('admin_change_password', { p_token: token, p_current_password: adminCurrPass, p_new_password: adminNewPass });
+            await arpc('admin_update_account', { p_token: token, p_account_name: adminAccountName.trim() });
             setSecurityMsg('تم تغيير كلمة المرور والحساب بنجاح ✓');
             setAdminCurrPass(''); setAdminNewPass(''); setAdminConfirmPass(''); setAdminAccountName('');
             setTimeout(() => setSecurityMsg(''), 5000);
@@ -1996,7 +1989,7 @@ function SecurityTab({ token, setToken, setRole, setTab }: { token: string; setT
             setToken(null);
             setRole(null);
             setTab('dashboard');
-          } catch (e: any) { setSecurityMsg(e.message || 'فشل تغيير كلمة المرور'); }
+          } catch (e: any) { setSecurityMsg(e.message || 'فشل تغيير كلمة المرور — تأكد من تشغيل ملف security.sql في Supabase Dashboard'); }
           finally { setSecurityBusy(false); }
         }}
           className={`w-full rounded-2xl py-3 text-sm font-extrabold text-white shadow active:scale-[.98] disabled:opacity-40 ${btnCls}`} style={{ borderRadius: 16 }}>
