@@ -1918,12 +1918,6 @@ function SettingsTab({ token }: { token: string }) {
   const load = useCallback(() => { arpc<Record<string, string>>('admin_get_settings', { p_token: token }).then(setSettings).catch(() => {}); }, [token]);
   useEffect(() => { load(); }, [load]);
   const { busy, wrap } = useAdminAction();
-  const [adminCurrPass, setAdminCurrPass] = useState('');
-  const [adminNewPass, setAdminNewPass] = useState('');
-  const [adminConfirmPass, setAdminConfirmPass] = useState('');
-  const [adminAccountName, setAdminAccountName] = useState('');
-  const [adminPassMsg, setAdminPassMsg] = useState('');
-  const [adminBusy, setAdminBusy] = useState(false);
   const fields = [
     { key: 'whatsapp_number', label: 'رقم WhatsApp للمحل (بصيغة دولية بدون +)' },
     { key: 'store_phone', label: 'رقم هاتف المحل' },
@@ -1950,42 +1944,6 @@ function SettingsTab({ token }: { token: string }) {
         ))}
         <button disabled={busy} onClick={() => wrap(async () => { await arpc('admin_save_settings', { p_token: token, p_settings: settings }); load(); alert('تم الحفظ ✓'); })}
           className={`w-full ${btnCls}`} style={{ borderRadius: 16, height: 44 }}>حفظ الإعدادات</button>
-      </Card>
-
-      {/* تغيير كلمة المرور والحساب */}
-      <Card className="space-y-3 mt-4">
-        <h3 className="text-sm font-extrabold text-coffee-900">تغيير كلمة المرور والحساب</h3>
-        <p className="text-[10px] font-bold text-neutral-500">يمكن لصاحب المحل تعديل بيانات الدخول وكلمة المرور للوحة الإدارة</p>
-        <Field label="كلمة المرور الحالية"><input type="password" className={inputCls} value={adminCurrPass} onChange={(e) => setAdminCurrPass(e.target.value)} placeholder="كلمة المرور الحالية" /></Field>
-        <Field label="كلمة المرور الجديدة"><input type="password" className={inputCls} value={adminNewPass} onChange={(e) => setAdminNewPass(e.target.value)} placeholder="كلمة المرور الجديدة" /></Field>
-        <Field label="تأكيد كلمة المرور الجديدة"><input type="password" className={inputCls} value={adminConfirmPass} onChange={(e) => setAdminConfirmPass(e.target.value)} placeholder="تأكيد كلمة المرور الجديدة" /></Field>
-        <Field label="اسم الحساب (اختياري)"><input className={inputCls} value={adminAccountName} onChange={(e) => setAdminAccountName(e.target.value)} placeholder="اسم الحساب" /></Field>
-        {adminPassMsg && <p className={`rounded-xl px-3 py-2 text-center text-xs font-extrabold ${adminPassMsg.startsWith('تم') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{adminPassMsg}</p>}
-        <button disabled={adminBusy || !adminNewPass} onClick={async () => {
-          if (adminNewPass !== adminConfirmPass) { setAdminPassMsg('كلمة المرور الجديدة غير متطابقة مع التأكيد'); return; }
-          setAdminBusy(true); setAdminPassMsg('');
-          try {
-            /* حفظ كلمة المرور واسم الحساب في إعدادات Supabase */
-            const updatedSettings = { ...settings, admin_password: adminNewPass };
-            if (adminAccountName.trim()) { (updatedSettings as any).admin_account_name = adminAccountName.trim(); }
-            await arpc('admin_save_settings', { p_token: token, p_settings: updatedSettings });
-            load();
-            setAdminPassMsg('تم تغيير كلمة المرور والحساب بنجاح ✓');
-            setAdminCurrPass(''); setAdminNewPass(''); setAdminConfirmPass(''); setAdminAccountName('');
-            setTimeout(() => setAdminPassMsg(''), 5000);
-            /* تسجيل الخروج التلقائي بعد التغيير لإعادة الدخول بكلمة المرور الجديدة */
-            try { await rpc('admin_logout', { p_token: token }).catch(() => {}); } catch {}
-            localStorage.removeItem(ADMIN_KEY);
-            localStorage.removeItem(ADMIN_ROLE_KEY);
-            setToken(null);
-            setRole(null);
-            setTab('dashboard');
-          } catch (e: any) { setAdminPassMsg(e.message || 'فشل تغيير كلمة المرور'); }
-          finally { setAdminBusy(false); }
-        }}
-          className={`w-full rounded-2xl py-3 text-sm font-extrabold text-white shadow active:scale-[.98] disabled:opacity-40 ${btnCls}`} style={{ borderRadius: 16 }}>
-          {adminBusy ? 'جارٍ التغيير…' : 'تغيير كلمة المرور والحساب'}
-        </button>
       </Card>
 
     
