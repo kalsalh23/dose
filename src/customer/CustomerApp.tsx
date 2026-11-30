@@ -1860,6 +1860,18 @@ export default function CustomerApp() {
         currencySymbol: cur,
       });
       whatsapp.send(waNumber, msg);
+      /* إشعار خارجي (Push) للوحة الإدارة — مرة واحدة فقط عند إنشاء الطلب (المصدر الوحيد) */
+      fetch('https://mqstsxuscqbxnyejhixk.supabase.co/functions/v1/push', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          admin: true,
+          tag: 'order-' + (res.order_id ?? res.order_number),
+          title: '🔔 طلب جديد #' + res.order_number,
+          body: (flow.name || res.customer_name) + ' — ' + eur(res.total_cents) + ' (' + ((flow.fulfillment ?? 'pickup') === 'delivery' ? 'توصيل' : 'استلام') + ')',
+        }),
+      }).catch(() => {});
       cart.clear();
       setDoneOrder({ orderNumber: res.order_number, points: res.total_points, free: !!res.free });
       refresh();

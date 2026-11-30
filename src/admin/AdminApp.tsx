@@ -244,17 +244,7 @@ export default function AdminApp() {
             setBellShake(Date.now());
             setAlertMsg('🔔 طلب جديد #' + o.order_number + ' — ' + o.customer_name + ' (' + eur(o.total_cents) + ')');
             setTimeout(() => setAlertMsg(null), 7000);
-            /* إشعار خارجي (Push) لكل أجهزة لوحة الإدارة — مع tag للتجنب التكرار على الآيفون */
-            fetch('https://mqstsxuscqbxnyejhixk.supabase.co/functions/v1/push', {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain' },
-              body: JSON.stringify({
-                admin: true,
-                tag: 'order-' + o.id,
-                title: '🔔 طلب جديد #' + o.order_number,
-                body: o.customer_name + ' — ' + eur(o.total_cents) + ' (' + (o.fulfillment_type === 'delivery' ? 'توصيل' : 'استلام') + ')',
-              }),
-            }).catch(() => {});
+            /* ملاحظة: الإشعار الخارجي (Push) يُرسَل من تطبيق الزبون مرة واحدة عند إنشاء الطلب، لتجنّب التكرار */
             try {
               if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
                 new Notification('🔔 طلب جديد #' + o.order_number, {
