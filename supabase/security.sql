@@ -1,6 +1,38 @@
 -- دوال تغيير كلمة المرور والحساب للوحة الإدارة
 -- شغّل هذا السكربت في Supabase Dashboard → SQL Editor
 
+-- جداول المسؤولين والجلسات (تُنشأ إن لم تكن موجودة)
+create table if not exists public.admin_users (
+  id            serial primary key,
+  username      text not null unique,
+  password_hash text not null,
+  role          text not null default 'owner',
+  created_at    timestamptz not null default now()
+);
+
+create table if not exists public.admin_sessions (
+  id         serial primary key,
+  admin_id   integer not null references public.admin_users(id) on delete cascade,
+  token      uuid not null unique default gen_random_uuid(),
+  created_at timestamptz not null default now()
+);
+
+-- دالة التحقق من صحة جلسة المسؤول (صالحة خلال 12 ساعة)
+create or replace function public._valid_admin(p_token uuid)
+returns boolean
+language sql
+stable security definer
+set search_path to public
+as $function$
+  select coalesce((
+    select true
+    from public.admin_sessions s
+    join public.admin_users u on u.id = s.admin_id
+    where s.token = p_token
+      and s.created_at > now() - interval '12 hours'
+  ), false);
+$function$;
+
 -- دالة تغيير كلمة المرور — تحدّث جدار password_hash في public.admin_users
 create or replace function public.admin_change_password(
   p_token uuid,
