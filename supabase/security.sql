@@ -1,6 +1,9 @@
 -- دوال تغيير كلمة المرور والحساب للوحة الإدارة
 -- شغّل هذا السكربت في Supabase Dashboard → SQL Editor
 
+-- تأكد من تفعيل pgcrypto للدوال التشفيرية (sha256)
+create extension if not exists pgcrypto;
+
 -- جداول المسؤولين والجلسات (تُنشأ إن لم تكن موجودة)
 create table if not exists public.admin_users (
   id            serial primary key,
