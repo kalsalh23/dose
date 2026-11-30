@@ -547,7 +547,7 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
 
   /* شرائح الهيرو: الهيرو المخصص أولًا ثم الإعلانات المخصصة للهيرو — تتبدّل كل 10 ثوانٍ */
   const heroSlides = useMemo(() => {
-    const list: { key: string; image: string; badge: string; title: string; desc: string }[] = [];
+    const list: { key: string; image: string; badge: string; title: string; desc: string; ad?: Ad }[] = [];
     if (heroActive && (heroTitle || heroSubtitle || heroImage || heroBadge)) {
       list.push({
         key: 'custom',
@@ -558,8 +558,8 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
       });
     }
     for (const a of ads ?? []) {
-      if (a.show_in_hero !== false && a.image_url) {
-        list.push({ key: 'ad-' + a.id, image: a.image_url, badge: 'عرض حصري', title: a.title || 'عرض خاص', desc: a.description_ar ?? '' });
+      if (a.image_url) {
+        list.push({ key: 'ad-' + a.id, image: a.image_url, badge: 'عرض حصري', title: a.title || 'عرض خاص', desc: a.description_ar ?? '', ad: a });
       }
     }
     if (list.length === 0) {
@@ -601,10 +601,11 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
         <div className='flex transition-transform duration-700 ease-in-out'
           style={{ width: `${heroLen * 100}%`, transform: `translateX(-${heroCur * 100}%)` }}>
           {heroSlides.map((s, i) => (
-            <div key={s.key} className='shrink-0 p-5 relative'
-              style={{ width: `${100 / heroLen}%` }}>
-                <img src={s.image || '/img/latte.jpg'} alt='' decoding='async'
-                  className='absolute inset-0 size-full object-cover object-center' />
+            <div key={s.key} className='shrink-0 p-5 relative cursor-pointer'
+              style={{ width: `${100 / heroLen}%` }}
+              onClick={() => s.ad && onOpenAd(s.ad)}>
+              <img src={s.image || '/img/latte.jpg'} alt='' decoding='async'
+                className='absolute inset-0 size-full object-cover object-center' />
               <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/60 via-[#3A4531]/40 to-[#414D36]/80' />
               <div className='pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-white/5 blur-2xl' />
               <div className='relative'>
