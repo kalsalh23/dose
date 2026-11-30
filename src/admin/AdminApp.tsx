@@ -166,55 +166,64 @@ export default function AdminApp() {
         const fresh = rows.filter((o) => o.status === 'pending' && !seenRef.current.has(o.order_number));
         if (fresh.length > 0 && !firstScan.current) {
           const o = fresh[0];
-          /* منع الإرسال المكرر عبر التبويبات باستخدام localStorage + sessionStorage (يشارك بين جميع التبويبات المفتوحة) */
-          const now = Date.now();
-          const last = localStorage.getItem('dose_last_push_order') || sessionStorage.getItem('dose_last_push_order');
-          let lastOrderId: number | null = null;
-          let lastTime = 0;
-          try {
-            const parsed = JSON.parse(last || 'null');
-            if (parsed && parsed.orderId && parsed.ts) {
-              lastOrderId = parsed.orderId;
-              lastTime = parsed.ts;
+          /* معالجة الطلب داخل قفل Web Locks لضمان إرسال إشعار واحد فقط حتى مع فتح عدة تبويبات */
+          const run = () => {
+            const now = Date.now();
+            const last = localStorage.getItem('dose_last_push_order') || sessionStorage.getItem('dose_last_push_order');
+            let lastOrderId: number | null = null;
+            let lastTime = 0;
+            try {
+              const parsed = JSON.parse(last || 'null');
+              if (parsed && parsed.orderId && parsed.ts) {
+                lastOrderId = parsed.orderId;
+                lastTime = parsed.ts;
+              }
+            } catch {}
+            if (lastOrderId === o.id && now - lastTime < 60000) {
+              seenRef.current.add(o.order_number);
+              setNewOrdersCount(rows.filter((ord) => ord.status === 'pending').length);
+              rows.forEach((ord) => seenRef.current.add(ord.order_number));
+              try { localStorage.setItem('dose_seen_orders', JSON.stringify([...seenRef.current].slice(-500))); } catch {}
+              return;
             }
-          } catch {}
-          if (lastOrderId === o.id && now - lastTime < 60000) {
-            seenRef.current.add(o.order_number);
-            setNewOrdersCount(rows.filter((o) => o.status === 'pending').length);
-            rows.forEach((ord) => seenRef.current.add(ord.order_number));
-            localStorage.setItem('dose_seen_orders', JSON.stringify([...seenRef.current].slice(-500)));
-            return;
-          }
-          /* تسجيل آخر طلب أُرسل إشعار له في localStorage و sessionStorage للمشاركة بين التبويبات */
-          try {
-            localStorage.setItem('dose_last_push_order', JSON.stringify({ orderId: o.id, ts: now }));
-            sessionStorage.setItem('dose_last_push_order', JSON.stringify({ orderId: o.id, ts: now }));
-          } catch {}
-          lastSentOrderRef.current = o.id;
-          beep();
-          setBellShake(Date.now());
-          setAlertMsg('🔔 طلب جديد #' + o.order_number + ' — ' + o.customer_name + ' (' + eur(o.total_cents) + ')');
-          setTimeout(() => setAlertMsg(null), 7000);
-          /* إشعار خارجي (Push) لكل أجهزة لوحة الإدارة — مع tag للتجنب التكرار على الآيفون */
-          fetch('https://mqstsxuscqbxnyejhixk.supabase.co/functions/v1/push', {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({
-              admin: true,
-              tag: 'order-' + o.id,
-              title: '🔔 طلب جديد #' + o.order_number,
-              body: o.customer_name + ' — ' + eur(o.total_cents) + ' (' + (o.fulfillment_type === 'delivery' ? 'توصيل' : 'استلام') + ')',
-            }),
-          }).catch(() => {});
-          try {
-            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-              new Notification('🔔 طلب جديد #' + o.order_number, {
+            /* تسجيل آخر طلب أُرسل إشعار له قبل الإرسال (claim) لمنع التكرار */
+            try {
+              localStorage.setItem('dose_last_push_order', JSON.stringify({ orderId: o.id, ts: now }));
+              sessionStorage.setItem('dose_last_push_order', JSON.stringify({ orderId: o.id, ts: now }));
+            } catch {}
+            lastSentOrderRef.current = o.id;
+            beep();
+            setBellShake(Date.now());
+            setAlertMsg('🔔 طلب جديد #' + o.order_number + ' — ' + o.customer_name + ' (' + eur(o.total_cents) + ')');
+            setTimeout(() => setAlertMsg(null), 7000);
+            /* إشعار خارجي (Push) لكل أجهزة لوحة الإدارة — مع tag للتجنب التكرار على الآيفون */
+            fetch('https://mqstsxuscqbxnyejhixk.supabase.co/functions/v1/push', {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain' },
+              body: JSON.stringify({
+                admin: true,
+                tag: 'order-' + o.id,
+                title: '🔔 طلب جديد #' + o.order_number,
                 body: o.customer_name + ' — ' + eur(o.total_cents) + ' (' + (o.fulfillment_type === 'delivery' ? 'توصيل' : 'استلام') + ')',
-                icon: '/logo.jpg', tag: 'order-' + o.id,
-              });
+              }),
+            }).catch(() => {});
+            try {
+              if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                new Notification('🔔 طلب جديد #' + o.order_number, {
+                  body: o.customer_name + ' — ' + eur(o.total_cents) + ' (' + (o.fulfillment_type === 'delivery' ? 'توصيل' : 'استلام') + ')',
+                  icon: '/logo.jpg', tag: 'order-' + o.id,
+                });
+              }
+            } catch {}
+            seenRef.current.add(o.order_number);
+          };
+          try {
+            if (typeof navigator !== 'undefined' && (navigator as any).locks?.request) {
+              (navigator as any).locks.request('dose-order-push-' + o.id, run).catch(() => {});
+            } else {
+              run();
             }
-          } catch {}
-          seenRef.current.add(o.order_number);
+          } catch { run(); }
         }
         setNewOrdersCount(rows.filter((o) => o.status === 'pending').length);
         rows.forEach((o) => seenRef.current.add(o.order_number));
