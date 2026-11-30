@@ -579,7 +579,7 @@ const { busy, wrap } = useAdminAction();
     load();
   });
 
-  const STATUSES = ['pending', 'preparing', 'out_for_delivery', 'ready'];
+  const STATUSES = ['pending', 'preparing', 'ready'];
   const filteredOrders = searchOrderNum
     ? orders.filter((o) => String(o.order_number).includes(searchOrderNum))
     : orders;
