@@ -558,9 +558,10 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
       });
     }
     for (const a of ads ?? []) {
-      if (a.is_active !== false && a.show_in_hero !== false) {
-        list.push({ key: 'ad-' + a.id, image: a.image_url, badge: 'عرض حصري', title: a.title, desc: a.description_ar ?? '' });
+      if (a.is_active !== false) {
+        list.push({ key: 'ad-' + a.id, image: a.image_url || '/img/latte.jpg', badge: 'عرض حصري', title: a.title || 'عرض خاص', desc: a.description_ar ?? '' });
       }
+    }
     }
     if (list.length === 0) {
       list.push({
@@ -604,12 +605,12 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
             <div key={s.key} className='shrink-0 p-5 relative'
               style={{ width: '100%' }}>
                 <img src={s.image || '/img/latte.jpg'} alt='' decoding='async'
-                  className='absolute inset-0 size-full object-cover' />
+                  className='absolute inset-0 size-full object-contain' />
               <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
               <div className='pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-white/5 blur-2xl' />
               <div className='relative'>
                 <span className='rounded-full bg-white/10 px-3 py-1 text-[10px] font-black text-[#C9D3A8]'>{s.badge}</span>
-                <h2 className='mt-2.5 whitespace-pre-line text-[22px] font-black leading-snug'>{s.title}</h2>
+                <h2 className='mt-2.5 whitespace-pre-line text-[22px] font-black leading-snug text-white'>{s.title}</h2>
                 <p className='mt-1.5 text-[11px] font-medium text-white/80'>{s.desc}</p>
                 <div className='mt-4 flex items-end justify-between gap-2'>
                   {promoCode && promoDisc ? (
