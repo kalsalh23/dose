@@ -497,13 +497,16 @@ function Dashboard({ token }: { token: string }) {
 
   useEffect(() => {
     const load = async () => {
-      const [server, rows] = await Promise.all([
+      const [server, rows, custRows] = await Promise.all([
         arpc<any>('admin_stats', { p_token: token }).catch(() => null),
         arpc<any[]>('admin_list_orders', { p_token: token, p_limit: 1000 }).catch(() => null),
+        arpc<any[]>('admin_list_customers', { p_token: token }).catch(() => null),
       ]);
       const orders = Array.isArray(rows) ? rows : [];
       const active = orders.filter((o) => o.status !== 'cancelled' && o.status !== 'ready').length;
-      const customers = new Set(orders.map((o) => o.customer_phone).filter(Boolean)).size;
+      const customers = Array.isArray(custRows)
+        ? custRows.length
+        : new Set(orders.map((o) => o.customer_phone).filter(Boolean)).size;
       const sales = orders
         .filter((o) => o.status === 'ready')
         .reduce((s, o) => s + (Number(o.total_cents) || 0), 0);
