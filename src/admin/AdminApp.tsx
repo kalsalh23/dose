@@ -869,8 +869,8 @@ function SalesTab({ token }: { token: string }) {
   const money = (v: any) => num(v) + ' ل.س';
 
   /* ===== أرقام المحاسبة ===== */
-  /* إجمالي المبيعات (داخلة) يتبع الفلترة (طلبات/هدايا/الكل) — مجموع الطلبات المفلترة */
-  const incoming = filteredOrders.reduce((s, o) => s + (Number((o as any).total_cents) || 0), 0);
+  /* إجمالي المبيعات (داخلة) = مبيعات الطلبات المدفوعة فقط (بلا هدايا) — يتبع الفلترة */
+  const incoming = filteredOrders.filter((o) => !isReward(o)).reduce((s, o) => s + (Number((o as any).total_cents) || 0), 0);
   const incomingFull = Number(data?.totals?.total ?? 0);           // إيراد كامل الفترة (للصافي)
   const redemptionCost = Number(data?.totals?.redemption_cost ?? 0); // تكلفة المكافآت المستبدلة (سعر الجرد)
   const outgoing = Number(data?.totals?.out_value ?? 0) + Number(data?.totals?.redemption_value ?? 0) + redemptionCost; // المبالغ الخارجة = قيمة الهدايا (كيوسك + استبدالات + تكلفة المكافآت للجرد)
