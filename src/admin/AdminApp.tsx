@@ -1997,7 +1997,7 @@ function SecurityTab({ token, setToken, setRole, setTab }: { token: string; setT
             setToken(null);
             setRole(null);
             setTab('dashboard');
-          } catch (e: any) { setSecurityMsg(e.message || 'فشل تغيير كلمة المرور — تأكد من تشغيل ملف security.sql في Supabase Dashboard'); }
+          } catch (e: any) { setSecurityMsg(e.message || 'فشل تغيير كلمة المرور — شغّل ملف supabase/fix_admin_functions.sql في Supabase Dashboard → SQL Editor لإزالة الدوال المكررة'); }
           finally { setSecurityBusy(false); }
         }}
           className={`w-full rounded-2xl py-3 text-sm font-extrabold text-white shadow active:scale-[.98] disabled:opacity-40 ${btnCls}`} style={{ borderRadius: 16 }}>
