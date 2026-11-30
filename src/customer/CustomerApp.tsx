@@ -640,13 +640,6 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
         )}
       </div>
 
-      {/* بانر العروض — الإعلانات النشطة */}
-      {ads.length > 0 && (
-        <section className="mt-5">
-          <OfferBanners ads={ads} cur={cur} onOpen={onOpenAd} />
-        </section>
-      )}
-
       {/* البحث */}
       <div className="relative mt-4">
         <Icon name="search" size={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#7C8665]" />
