@@ -454,6 +454,14 @@ function Home({ catalog, openProduct, ads, onOpenAd, selectedCat, onSelectCat, o
     if (v) return String(v).startsWith('http') ? String(v) : `https://facebook.com/${String(v).replace(/^@/, '')}`;
     return 'https://www.facebook.com/share/1DhShCC3Fm/';
   })();
+  const shopMapsUrl = (() => {
+    const s = catalog?.settings as any;
+    const v = s?.shop_maps_url;
+    if (v && String(v).startsWith('http')) return String(v);
+    const lat = s?.shop_lat, lng = s?.shop_lng;
+    if (lat && lng) return `https://maps.google.com/?q=${lat},${lng}`;
+    return 'https://maps.google.com';
+  })();
   const promoCode = catalog?.settings?.promo_code;
   const promoDisc = catalog?.settings?.promo_discount;
   const mostOrdered = (catalog?.most_ordered ?? []).filter((p: any) => p.is_available !== false);
@@ -749,6 +757,10 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
           <a href={facebookUrl} target="_blank" rel="noreferrer" aria-label="فيسبوك المحل"
             className="grid size-10 place-items-center rounded-full bg-white text-[#26301C] shadow-md ring-1 ring-[#D5DEB4] transition active:scale-90">
             <Icon name="facebook" size={17} />
+          </a>
+          <a href={shopMapsUrl} target="_blank" rel="noreferrer" aria-label="موقع المحل على الخريطة"
+            className="grid size-10 place-items-center rounded-full bg-white text-[#26301C] shadow-md ring-1 ring-[#D5DEB4] transition active:scale-90">
+            <Icon name="pin" size={17} />
           </a>
           <button onClick={onOpenTeam} aria-label="أسماء المطورين"
             className="grid size-10 place-items-center rounded-full bg-[#26301C] text-[#C9D3A8] shadow-md transition active:scale-90">
