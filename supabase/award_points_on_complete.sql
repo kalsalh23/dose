@@ -3,6 +3,8 @@
 -- يمنح نقاط الطلب لرصيد الزبون فقط عند تحويل حالة الطلب إلى 'completed' (تم التسليم)
 -- افتراضياً حسب إعداد points_award_mode = on_complete
 
+create extension if not exists pgcrypto;
+
 -- الدالة التي تمنح النقاط لطلب واحد إذا استوفت الشروط
 create or replace function public.award_order_points(p_order_id uuid)
 returns void
@@ -54,7 +56,7 @@ begin
 end;
 $$;
 
--- منح النقاط للطلبات التي لم تُمنح نقاطها بعد (تنفيذ_once للطلبات الموجودة)
+-- منح النقاط للطلبات المكتملة التي لم تُمنح نقاطها بعد (تنفيذ一次ي للطلبات الموجودة)
 do $$
 declare
   r record;
@@ -64,13 +66,24 @@ begin
   end loop;
 end $$;
 
+-- دالة المشغل التي تُستدعى عند تحديث حالة الطلب
+create or replace function public.trg_award_points_on_order_complete()
+returns trigger
+language plpgsql
+as $$
+begin
+  perform public.award_order_points(new.id);
+  return new;
+end;
+$$;
+
 -- مشغل يُنفّذ المنح تلقائياً عند تحديث حالة الطلب إلى completed
 drop trigger if exists trg_award_points_on_order_complete on public.orders;
 create trigger trg_award_points_on_order_complete
 after update of status on public.orders
 for each row
 when (new.status = 'completed' and old.status is distinct from new.status)
-execute function award_order_points(new.id);
+execute function public.trg_award_points_on_order_complete();
 
 -- تصريح التنفيذ للدور المجهول والمصادق (يُستدعى من دوال RPC الإدارية)
 grant execute on function public.award_order_points(uuid) to anon, authenticated;
