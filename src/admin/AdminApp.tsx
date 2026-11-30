@@ -562,23 +562,10 @@ function OrdersTab({ token }: { token: string }) {
     try {
       const rows = await arpc<any[]>('admin_list_orders', { p_token: token, p_limit: 200 });
       if (!Array.isArray(rows)) return;
-      if (!firstLoad.current) {
-        for (const o of rows) {
-          if (!seenRef.current.has(o.order_number) && o.status === 'pending') {
-            try {
-              if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-                new Notification('🔔 طلب جديد #' + o.order_number, {
-                  body: o.customer_name + ' — ' + eur(o.total_cents) + ' (' + (o.fulfillment_type === 'delivery' ? 'توصيل' : 'استلام') + ')',
-                  icon: '/logo.jpg', tag: 'order-' + o.id,
-                });
-              }
-            } catch {}
-          }
-        }
-      }
+      /* الإشعارات (صوت/تنبيه/Push) تُرسَل من AdminApp مرة واحدة فقط — هنا نكتفي بتحديث القائمة */
       rows.forEach((o) => seenRef.current.add(o.order_number));
       firstLoad.current = false;
-      localStorage.setItem('dose_seen_orders', JSON.stringify([...seenRef.current].slice(-500)));
+      try { localStorage.setItem('dose_seen_orders', JSON.stringify([...seenRef.current].slice(-500))); } catch {}
       setOrders(rows);
     } catch {}
   }, [token]);
