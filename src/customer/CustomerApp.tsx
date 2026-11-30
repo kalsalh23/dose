@@ -1691,13 +1691,7 @@ export default function CustomerApp() {
   }, [welcomeDone]);
   /* الإعلان المنبثق: الإعلان المُختار ليظهر بعد دقيقتين (مع بقاء دعم الإعلانات القديمة) */
   const popupAd = useMemo(() => {
-    const fromSettings = (() => {
-      try {
-        const raw = catalog?.settings?.hero_ads;
-        return raw ? (JSON.parse(raw) as Ad[]) : null;
-      } catch { return null; }
-    })();
-    const list = fromSettings ?? catalog?.ads ?? [];
+    const list = catalog?.ads ?? [];
     return list.find((a) => a.popup_after_2min) ?? list.find((a) => a.full_screen) ?? null;
   }, [catalog]);
   const favorites = useMemo(() => new Set<number>((myData?.favorites ?? []).map((p) => p.id)), [myData]);
@@ -1749,13 +1743,7 @@ export default function CustomerApp() {
   }, []);
   const ads = useMemo<Ad[]>(() => {
     if (adsFromTable && adsFromTable.length) return adsFromTable;
-    const fromSettings = (() => {
-      try {
-        const raw = catalog?.settings?.hero_ads;
-        return raw ? (JSON.parse(raw) as Ad[]) : null;
-      } catch { return null; }
-    })();
-    return fromSettings ?? catalog?.ads ?? [];
+    return catalog?.ads ?? [];
   }, [adsFromTable, catalog]);
   /* الهيرو: يعرض جميع الإعلانات النشطة (كل إعلان بحجمه على حدة) */
   const heroAds = useMemo(() => ads, [catalog]);
