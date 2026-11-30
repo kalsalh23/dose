@@ -323,7 +323,7 @@ export default function AdminApp() {
         {tab === 'hero' && <HeroTab token={token} />}
         {tab === 'permissions' && <PermissionsTab token={token} />}
         {tab === 'settings' && <SettingsTab token={token} />}
-        {tab === 'security' && <SecurityTab token={token} />}
+        {tab === 'security' && <SecurityTab token={token} setToken={setToken} setRole={setRole} setTab={setTab} />}
       </main>
     </div>
   );
@@ -1954,7 +1954,7 @@ function SettingsTab({ token }: { token: string }) {
 }
 
 /* ============================ الأمان ============================ */
-function SecurityTab({ token }: { token: string }) {
+function SecurityTab({ token, setToken, setRole, setTab }: { token: string; setToken: (t: string | null) => void; setRole: (r: 'owner' | 'worker') => void; setTab: (t: 'dashboard' | 'sales' | 'extras' | 'orders' | 'products' | 'categories' | 'customers' | 'rewards' | 'ads' | 'notify' | 'hours' | 'order_time' | 'settings' | 'promo' | 'hero' | 'permissions' | 'security') => void }) {
   const [adminCurrPass, setAdminCurrPass] = useState('');
   const [adminNewPass, setAdminNewPass] = useState('');
   const [adminConfirmPass, setAdminConfirmPass] = useState('');
