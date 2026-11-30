@@ -1137,6 +1137,7 @@ const statusInfo = (s: string) => {
     ready: { label: 'مكتمل', color: 'bg-emerald-100 text-emerald-800' },
     out_for_delivery: { label: 'جاري التوصيل', color: 'bg-indigo-100 text-indigo-800' },
     received: { label: 'تم الاستلام', color: 'bg-emerald-100 text-emerald-800' },
+    completed: { label: 'تم التسليم', color: 'bg-green-100 text-green-700' },
     cancelled: { label: 'ملغي', color: 'bg-red-100 text-red-700' },
   };
   return map[s] ?? { label: s, color: 'bg-neutral-100 text-neutral-600' };
@@ -1209,8 +1210,8 @@ function OrderCard({ o, cur, orderTimeMin }: { o: MyOrder; cur: string; orderTim
             {isReward && <span className="rounded-full bg-[#D9B171] px-2 py-0.5 text-[9px] font-black text-white">🎁 مكافأة</span>}
           </span>
           <span style={{
-            backgroundColor: '#F1DCB0',
-            color: '#26301C',
+            backgroundColor: o.status === 'completed' ? orderStatusMeta(o.status).bg : '#F1DCB0',
+            color: o.status === 'completed' ? orderStatusMeta(o.status).fg : '#26301C',
             borderRadius: '9999px',
             padding: '0.625rem 1rem',
             fontSize: '0.6875rem',

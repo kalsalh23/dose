@@ -579,7 +579,7 @@ const { busy, wrap } = useAdminAction();
     load();
   });
 
-  const STATUSES = ['pending', 'preparing', 'ready', 'out_for_delivery'];
+  const STATUSES = ['pending', 'preparing', 'out_for_delivery', 'ready', 'completed'];
   const filteredOrders = searchOrderNum
     ? orders.filter((o) => String(o.order_number).includes(searchOrderNum))
     : orders;
@@ -619,7 +619,7 @@ const { busy, wrap } = useAdminAction();
       {filteredOrders.map((o) => {
         const rewardOrder = o.is_reward === true || o.reward_code != null || Number(o.total_cents) === 0;
         return (
-        <Card key={o.id} className={rewardOrder ? '!ring-2 !ring-[#EAC98F] !bg-[#FFF9EC]' : o.status === 'pending' ? '!ring-2 !ring-amber-400 !bg-amber-50/60 animate-pulse-slow' : ''}>
+        <Card key={o.id} className={rewardOrder ? '!ring-2 !ring-[#EAC98F] !bg-[#FFF9EC]' : (o.status === 'completed' || o.status === 'ready') ? '!ring-2 !ring-emerald-400 !bg-emerald-50/70' : o.status === 'pending' ? '!ring-2 !ring-amber-400 !bg-amber-50/60 animate-pulse-slow' : ''}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="text-sm font-black text-coffee-900">#{o.order_number}</span>
@@ -680,8 +680,8 @@ const { busy, wrap } = useAdminAction();
   );
 }
 
-const statusLabel = (s: string) => ({ pending: 'قيد المراجعة', confirmed: 'مؤكد', preparing: 'قيد التحضير', ready: 'مكتمل', out_for_delivery: 'جاري التوصيل', cancelled: 'ملغي' } as any)[s] ?? s;
-const statusChip = (s: string) => ({ pending: 'bg-amber-100 text-amber-800', confirmed: 'bg-blue-100 text-blue-800', preparing: 'bg-orange-100 text-orange-800', ready: 'bg-teal-100 text-teal-800', out_for_delivery: 'bg-indigo-100 text-indigo-800', cancelled: 'bg-red-100 text-red-700' } as any)[s] ?? 'bg-neutral-100';
+const statusLabel = (s: string) => ({ pending: 'قيد المراجعة', confirmed: 'مؤكد', preparing: 'قيد التحضير', ready: 'مكتمل', out_for_delivery: 'جاري التوصيل', completed: 'تم التسليم', cancelled: 'ملغي' } as any)[s] ?? s;
+const statusChip = (s: string) => ({ pending: 'bg-amber-100 text-amber-800', confirmed: 'bg-blue-100 text-blue-800', preparing: 'bg-orange-100 text-orange-800', ready: 'bg-teal-100 text-teal-800', out_for_delivery: 'bg-indigo-100 text-indigo-800', completed: 'bg-green-100 text-green-700', cancelled: 'bg-red-100 text-red-700' } as any)[s] ?? 'bg-neutral-100';
 
 /* ============================ المبيعات ============================ */
 type SalesRange = 'today' | 'week' | 'month' | 'custom';

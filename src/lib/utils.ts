@@ -27,6 +27,7 @@ export const ORDER_STATUS: Record<string, { label: string; color: string }> = {
   preparing: { label: 'قيد التحضير', color: 'bg-orange-100 text-orange-800' },
   ready: { label: 'جاهز', color: 'bg-emerald-100 text-emerald-800' },
   out_for_delivery: { label: 'جاري التوصيل', color: 'bg-indigo-100 text-indigo-800' },
+  completed: { label: 'مكتمل', color: 'bg-green-100 text-green-700' },
   cancelled: { label: 'ملغي', color: 'bg-red-100 text-red-700' },
 };
 
@@ -37,6 +38,7 @@ export const ORDER_STATUS_META: Record<string, { label: string; bg: string; fg: 
   preparing: { label: 'قيد التحضير', bg: '#F3F4E4', fg: '#4A5A36' },
   ready: { label: 'مكتمل', bg: '#F3F4E4', fg: '#4A5A36' },
   out_for_delivery: { label: 'جاري التوصيل', bg: '#F3F4E4', fg: '#4A5A36' },
+  completed: { label: 'تم التسليم', bg: '#DCFCE7', fg: '#15803D' },
   cancelled: { label: 'ملغي', bg: '#F3F4E4', fg: '#4A5A36' },
 };
 
