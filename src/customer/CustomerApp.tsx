@@ -35,13 +35,15 @@ function useAppSession() {
   }, []);
 
   useEffect(() => { refresh(); const t = setInterval(refresh, 25000); return () => clearInterval(t); }, [refresh]);
-  /* فحص دوري لإيقاف الحساب: إذا أوقف المالك العميل يُسجَّل خروجه تلقائياً */
+  /* فحص دوري لإيقاف الحساب: إذا أوقف المالك العميل يُسجَّل خروجه فوراً ويُمنع من التصرف */
   useEffect(() => {
     const checkActive = async () => {
       const cur = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null') as Session | null;
       if (!cur?.token || !cur?.customer?.phone) return;
       try {
-        await rpc('customer_login', { p_phone: cur.customer.phone.replace(/\D/g, ''), p_pin: null });
+        const r = await rpc<any>('customer_login', { p_phone: cur.customer.phone.replace(/\D/g, ''), p_pin: null });
+        /* تنظيف جلسة الفحص المؤقتة حتى لا تتراكم */
+        if (r?.token && r.token !== cur.token) await rpc('customer_logout', { p_token: r.token }).catch(() => {});
       } catch (e: any) {
         if (String(e?.message || '').includes('غير مفعّل')) {
           localStorage.removeItem(SESSION_KEY);
@@ -50,7 +52,7 @@ function useAppSession() {
         }
       }
     };
-    const t = setInterval(checkActive, 180000);
+    const t = setInterval(checkActive, 30000);
     return () => clearInterval(t);
   }, []);
   return { session, myData, save, refresh };
