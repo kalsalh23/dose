@@ -600,10 +600,11 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
         {/* حاوية الشرائح — تأثير كشف مسح (ستارة تُسحب من اليمين فوق الصورة القديمة) */}
         <div className='flex transition-transform duration-700 ease-in-out'
           style={{ transform: `translateX(-${heroCur * (100 / heroLen)}%)` }}>
-          {heroSlides.map((s) => (
-            <div key={s.key} className='flex-1 shrink-0 p-5 relative'>
+          {heroSlides.map((s, i) => (
+            <div key={s.key} className='shrink-0 p-5 relative'
+              style={{ width: `${100 / heroLen}%` }}>
               <img src={s.image} alt='' decoding='async'
-                className='absolute inset-0 size-full object-contain' />
+                className='absolute inset-0 size-full object-cover' />
               <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
               <div className='pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-white/5 blur-2xl' />
               <div className='relative'>
