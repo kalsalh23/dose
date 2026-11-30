@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, sb } from '../lib/supabase';
-import { eur, fmtDateTimeNum, orderStatusMeta, shopStatus } from '../lib/utils';
+import { eur, fmtDateTimeNum, getCurrentLocation, orderStatusMeta, shopStatus } from '../lib/utils';
 import { Icon, type IconName } from '../components/Icons';
 
 /* ============================================================
@@ -108,6 +108,54 @@ export default function AdminApp() {
     if (!token) return;
     void subscribePush();
   }, [token, subscribePush]);
+
+  /* إشعار الزبائن عند اقتراب المالك من المحل — فحص موقع المالك دورياً وإرسال Push لكل الزبائن */
+  useEffect(() => {
+    if (!token || role !== 'owner') return;
+    let stopped = false;
+    let settings: Record<string, string> | null = null;
+    const loadSettings = async () => {
+      try { settings = await arpc<Record<string, string>>('admin_get_settings', { p_token: token }); } catch {}
+    };
+    void loadSettings();
+    const haversine = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+      const R = 6371000;
+      const toRad = (d: number) => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    };
+    const check = async () => {
+      if (stopped) return;
+      try {
+        if (!navigator.geolocation) return;
+        if (!settings) await loadSettings();
+        const lat = parseFloat(settings?.shop_lat || '');
+        const lng = parseFloat(settings?.shop_lng || '');
+        const radius = parseFloat(settings?.geo_radius || '0') || 0;
+        const msg = (settings?.geo_message || '').trim();
+        if (!msg || isNaN(lat) || isNaN(lng) || radius <= 0) return;
+        const loc = await getCurrentLocation();
+        if (stopped) return;
+        const dist = haversine(loc.lat, loc.lng, lat, lng);
+        if (dist <= radius) {
+          /* throttle: رسالة واحدة لكل 30 دقيقة كحد أقصى */
+          const last = parseInt(localStorage.getItem('dose_geo_push_ts') || '0', 10);
+          if (Date.now() - last < 1800000) return;
+          try { localStorage.setItem('dose_geo_push_ts', String(Date.now())); } catch {}
+          fetch('https://mqstsxuscqbxnyejhixk.supabase.co/functions/v1/push', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ all: true, tag: 'geo-shop', title: '☕ المالك في المحل الآن', body: msg }),
+          }).catch(() => {});
+        }
+      } catch { /* الموقع غير متاح أو مرفوض */ }
+    };
+    const t0 = setTimeout(check, 20000);
+    const iv = setInterval(check, 120000);
+    return () => { stopped = true; clearTimeout(t0); clearInterval(iv); };
+  }, [token, role]);
 
   /* المراقبة المستمرة — تعمل على كل التبويبات ولا تتوقف */
   const seenRef = useRef<Set<number>>(new Set(JSON.parse(localStorage.getItem('dose_seen_orders') || '[]')));
