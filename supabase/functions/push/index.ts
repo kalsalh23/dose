@@ -29,6 +29,23 @@ Deno.serve(async (req) => {
   const { customer_id, all, admin, title, body, tag } = payload;
   if (!title) return json({ error: 'bad request' }, 400);
 
+  // منع التكرار الذرّي عبر الأجهزة/التبويبات: claim في جدول settings بمفتاح فريد لكل (tag + نافذة 30 ثانية)
+  // يفوز طلب واحد فقط بالـ claim، والباقي يتخطّى الإرسال
+  const claimKey = `pushclaim_${(tag || title).toString().replace(/[^a-zA-Z0-9]/g, '_')}_${Math.floor(Date.now() / 30000)}`;
+  const claim = await fetch(`${SB_URL}/rest/v1/settings?on_conflict=key`, {
+    method: 'POST',
+    headers: {
+      apikey: SR_KEY,
+      Authorization: `Bearer ${SR_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=ignore-duplicates,return=representation',
+    },
+    body: JSON.stringify({ key: claimKey, value: String(Date.now()) }),
+  });
+  const claimed = await claim.json().catch(() => []);
+  // إذا لم يُرجَع صف (مفتاح موجود مسبقاً) → تم الإرسال من مصدر آخر خلال النافذة → تخطّى
+  if (!Array.isArray(claimed) || claimed.length === 0) return json({ sent: 0, deduped: true });
+
   // الإدارة: أجهزة لوحة التحكم | الجماعي: كل أجهزة الزبائن | الفردي: أجهزة عميل محدد
   const url = admin
     ? `${SB_URL}/rest/v1/device_tokens?select=token,customer_id,created_at&is_admin=eq.true&order=created_at.desc`
