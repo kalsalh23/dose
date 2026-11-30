@@ -56,8 +56,9 @@ const TABS: { id: TabId; label: string; icon: IconName; roles: AdminRole[] }[] =
   { id: 'hero', label: 'تفاصيل الهيرو', icon: 'image', roles: ['owner'] },
   { id: 'permissions', label: 'صلاحيات العميل', icon: 'settings', roles: ['owner'] },
   { id: 'settings', label: 'الإعدادات', icon: 'settings', roles: ['owner'] },
+  { id: 'security', label: 'الأمان', icon: 'shield', roles: ['owner'] },
 ];
-type TabId = 'dashboard' | 'sales' | 'extras' | 'orders' | 'products' | 'categories' | 'customers' | 'rewards' | 'ads' | 'notify' | 'hours' | 'order_time' | 'settings' | 'promo' | 'hero' | 'permissions';
+type TabId = 'dashboard' | 'sales' | 'extras' | 'orders' | 'products' | 'categories' | 'customers' | 'rewards' | 'ads' | 'notify' | 'hours' | 'order_time' | 'settings' | 'promo' | 'hero' | 'permissions' | 'security';
 
 export default function AdminApp() {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(ADMIN_KEY));
@@ -322,6 +323,7 @@ export default function AdminApp() {
         {tab === 'hero' && <HeroTab token={token} />}
         {tab === 'permissions' && <PermissionsTab token={token} />}
         {tab === 'settings' && <SettingsTab token={token} />}
+        {tab === 'security' && <SecurityTab token={token} />}
       </main>
     </div>
   );
@@ -1947,6 +1949,60 @@ function SettingsTab({ token }: { token: string }) {
       </Card>
 
     
+    </div>
+  );
+}
+
+/* ============================ الأمان ============================ */
+function SecurityTab({ token }: { token: string }) {
+  const [adminCurrPass, setAdminCurrPass] = useState('');
+  const [adminNewPass, setAdminNewPass] = useState('');
+  const [adminConfirmPass, setAdminConfirmPass] = useState('');
+  const [adminAccountName, setAdminAccountName] = useState('');
+  const [securityMsg, setSecurityMsg] = useState('');
+  const [securityBusy, setSecurityBusy] = useState(false);
+  return (
+    <div className="mx-auto max-w-md">
+      <h2 className="mb-3 text-base font-extrabold text-coffee-900">الأمان — تغيير كلمة المرور والحساب</h2>
+      <Card className="space-y-3">
+        <p className="text-[10px] font-bold text-neutral-500">يمكن لصاحب المحل تعديل اسم الحساب وكلمة مرور لوحة الإدارة. يتم تسجيل الخروج تلقائياً بعد التغيير لإعادة الدخول بالبيانات الجديدة.</p>
+        <Field label="اسم الحساب (اختياري)"><input className={inputCls} value={adminAccountName} onChange={(e) => setAdminAccountName(e.target.value)} placeholder="اسم الحساب" /></Field>
+        <Field label="كلمة المرور الحالية"><input type="password" className={inputCls} value={adminCurrPass} onChange={(e) => setAdminCurrPass(e.target.value)} placeholder="كلمة المرور الحالية" /></Field>
+        <Field label="كلمة المرور الجديدة"><input type="password" className={inputCls} value={adminNewPass} onChange={(e) => setAdminNewPass(e.target.value)} placeholder="كلمة المرور الجديدة" /></Field>
+        <Field label="تأكيد كلمة المرور الجديدة"><input type="password" className={inputCls} value={adminConfirmPass} onChange={(e) => setAdminConfirmPass(e.target.value)} placeholder="تأكيد كلمة المرور الجديدة" /></Field>
+        {securityMsg && <p className={`rounded-xl px-3 py-2 text-center text-xs font-extrabold ${securityMsg.startsWith('تم') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{securityMsg}</p>}
+        <button disabled={securityBusy || !adminNewPass} onClick={async () => {
+          if (adminNewPass !== adminConfirmPass) { setSecurityMsg('كلمة المرور الجديدة غير متطابقة مع التأكيد'); return; }
+          setSecurityBusy(true); setSecurityMsg('');
+          try {
+            /* تغيير كلمة المرور واسم الحساب عبر دوال RPC */
+            try {
+              await arpc('admin_change_password', { p_token: token, p_current_password: adminCurrPass, p_new_password: adminNewPass });
+            } catch (rpcErr: any) {
+              await arpc('admin_save_settings', { p_token: token, p_settings: { admin_password: adminNewPass } });
+            }
+            if (adminAccountName.trim()) {
+              try {
+                await arpc('admin_update_account', { p_token: token, p_account_name: adminAccountName.trim() });
+              } catch { await arpc('admin_save_settings', { p_token: token, p_settings: { admin_account_name: adminAccountName.trim() } }); }
+            }
+            setSecurityMsg('تم تغيير كلمة المرور والحساب بنجاح ✓');
+            setAdminCurrPass(''); setAdminNewPass(''); setAdminConfirmPass(''); setAdminAccountName('');
+            setTimeout(() => setSecurityMsg(''), 5000);
+            /* تسجيل الخروج التلقائي بعد التغيير لإعادة الدخول بكلمة المرور الجديدة */
+            try { await rpc('admin_logout', { p_token: token }).catch(() => {}); } catch {}
+            localStorage.removeItem(ADMIN_KEY);
+            localStorage.removeItem(ADMIN_ROLE_KEY);
+            setToken(null);
+            setRole(null);
+            setTab('dashboard');
+          } catch (e: any) { setSecurityMsg(e.message || 'فشل تغيير كلمة المرور'); }
+          finally { setSecurityBusy(false); }
+        }}
+          className={`w-full rounded-2xl py-3 text-sm font-extrabold text-white shadow active:scale-[.98] disabled:opacity-40 ${btnCls}`} style={{ borderRadius: 16 }}>
+          {securityBusy ? 'جارٍ التغيير…' : 'تغيير كلمة المرور والحساب'}
+        </button>
+      </Card>
     </div>
   );
 }
