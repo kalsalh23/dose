@@ -1728,8 +1728,8 @@ export default function CustomerApp() {
   };
 
   const ads = catalog?.ads ?? [];
-  /* الهيرو: يعرض الإعلانات المخصصة له فقط (الإعلان المنبثق وحده لا يظهر ضمن الهيرو) */
-  const heroAds = useMemo(() => ads.filter((ad) => ad.show_in_hero !== false), [catalog]);
+  /* الهيرو: يعرض جميع الإعلانات النشطة (كل إعلان بحجمه على حدة) */
+  const heroAds = useMemo(() => ads, [catalog]);
 
   /* تفعيل الإشعارات تلقائيًا بعد الدخول (إن كانت مسموحة مسبقًا) */
   useEffect(() => {
