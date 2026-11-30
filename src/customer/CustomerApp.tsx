@@ -557,8 +557,10 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
         desc: heroSubtitle || 'اطلب من القهوة والحلويات من المنيو واستمتع بجمع النقاط',
       });
     }
-    for (const a of ads) {
-      list.push({ key: 'ad-' + a.id, image: a.image_url, badge: 'عرض حصري', title: a.title, desc: a.description_ar ?? '' });
+    for (const a of ads ?? []) {
+      if (a.is_active !== false && a.show_in_hero !== false) {
+        list.push({ key: 'ad-' + a.id, image: a.image_url, badge: 'عرض حصري', title: a.title, desc: a.description_ar ?? '' });
+      }
     }
     if (list.length === 0) {
       list.push({
@@ -597,9 +599,9 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
       <div className='relative overflow-hidden rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
         {/* حاوية الشرائح — تأثير كشف مسح (ستارة تُسحب من اليمين فوق الصورة القديمة) */}
         <div className='flex transition-transform duration-700 ease-in-out'
-          style={{ width: `${heroLen * 100}%`, transform: `translateX(-${heroCur * 100}%)` }}>
+          style={{ transform: `translateX(-${heroCur * (100 / heroLen)}%)` }}>
           {heroSlides.map((s) => (
-            <div key={s.key} className='w-full shrink-0 p-5 relative'>
+            <div key={s.key} className='flex-1 shrink-0 p-5 relative'>
               <img src={s.image} alt='' decoding='async'
                 className='hero-kenburns absolute inset-0 size-full object-cover' />
               <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
