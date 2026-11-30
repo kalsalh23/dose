@@ -35,6 +35,24 @@ function useAppSession() {
   }, []);
 
   useEffect(() => { refresh(); const t = setInterval(refresh, 25000); return () => clearInterval(t); }, [refresh]);
+  /* فحص دوري لإيقاف الحساب: إذا أوقف المالك العميل يُسجَّل خروجه تلقائياً */
+  useEffect(() => {
+    const checkActive = async () => {
+      const cur = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null') as Session | null;
+      if (!cur?.token || !cur?.customer?.phone) return;
+      try {
+        await rpc('customer_login', { p_phone: cur.customer.phone.replace(/\D/g, ''), p_pin: null });
+      } catch (e: any) {
+        if (String(e?.message || '').includes('غير مفعّل')) {
+          localStorage.removeItem(SESSION_KEY);
+          setSession(null);
+          setMyData(null);
+        }
+      }
+    };
+    const t = setInterval(checkActive, 180000);
+    return () => clearInterval(t);
+  }, []);
   return { session, myData, save, refresh };
 }
 
