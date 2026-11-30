@@ -603,15 +603,17 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
           {heroSlides.map((s, i) => (
             <div key={s.key} className='shrink-0 p-5 relative'
               style={{ width: `${100 / heroLen}%` }}>
-                <img src={s.image || '/img/latte.jpg'} alt='' decoding='async'
-                  className='absolute inset-0 size-full object-contain' />
-              <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/80 via-[#3A4531]/60 to-[#414D36]/75' />
-              <div className='pointer-events-none absolute -bottom-16 -left-10 size-44 rounded-full bg-white/5 blur-2xl' />
-              <div className='relative'>
-                <span className='rounded-full bg-white/10 px-3 py-1 text-[10px] font-black text-[#C9D3A8]'>{s.badge}</span>
-                <h2 className='mt-2.5 whitespace-pre-line text-[22px] font-black leading-snug text-white'>{s.title}</h2>
-                <p className='mt-1.5 text-[11px] font-medium text-white/80'>{s.desc}</p>
-                <div className='mt-4 flex items-end justify-between gap-2'>
+              <img src={s.image || '/img/latte.jpg'} alt='' decoding='async'
+                className='absolute inset-0 size-full object-cover object-center hero-kenburns' />
+              <div className='absolute inset-0 bg-gradient-to-bl from-[#26301C]/70 via-[#3A4531]/50 to-[#414D36]/85' />
+              <div className='pointer-events-none absolute -bottom-6 -right-6 size-56 rounded-full bg-white/8 blur-3xl' />
+              <div className='relative z-10 h-full flex flex-col justify-between gap-4 pb-6 pr-6 pl-8 pt-6'>
+                <div>
+                  <span className='inline-block rounded-full bg-white/10 px-3 py-1 text-[10px] font-black text-[#C9D3A8] uppercase tracking-wider'>{s.badge}</span>
+                  <h2 className='mt-3 whitespace-pre-line text-[24px] font-black leading-[1.2] text-white'>{s.title}</h2>
+                  <p className='mt-2 text-[12px] font-medium text-white/90 leading-relaxed max-w-md'>{s.desc}</p>
+                </div>
+                <div className='flex items-end justify-between gap-2 pt-2'>
                   {promoCode && promoDisc ? (
                       <div className='rounded-xl border-2 border-dashed border-[#C9D3A8]/80 bg-[#26301C]/70 px-2.5 py-1.5 text-center backdrop-blur-sm'>
                       <p className='text-[8.5px] font-bold text-[#C9D3A8]'>كود خصم {promoDisc}%</p>
@@ -620,8 +622,8 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
                       </div>
                   ) : <span />}
                   <button onClick={scrollToMenu}
-                  className='flex items-center gap-1.5 rounded-full bg-[#C9D3A8] px-4 py-2.5 text-[13px] font-black text-[#26301C] shadow-lg transition active:scale-95'>
-                  اطلب الآن <Icon name="plus" size={14} strokeWidth={3} />
+                  className='flex items-center gap-1.5 rounded-full bg-[#C9D3A8] px-5 py-3 text-[13px] font-black text-[#26301C] shadow-lg transition active:scale-95'>
+                  اطلب الآن <Icon name="plus" size={15} strokeWidth={3} />
                 </button>
                 </div>
               </div>
@@ -1145,7 +1147,7 @@ const statusInfo = (s: string) => {
 /* ============================ الطلبات ============================ */
 /** الوقت المقدّر — يُعرض فقط للطلبات الجارية */
 const etaLabel = (o: MyOrder, orderTimeMin = 0): string | null => {
-  // الحالة «مكتمل» أو ما بعدها لا تحتاج وقتًا مقدّرًا
+
   if (!['pending', 'confirmed', 'preparing', 'out_for_delivery'].includes(o.status)) return null;
   // الدقائق حسب أوقات الأصناف عند طلب المنتج أو «وقت الطلب» الذي ضبطه المالك
   const itemEta = Math.max(0, ...((o.items ?? []) as any[]).map((it: any) => Number(it.eta_minutes) || 0));
