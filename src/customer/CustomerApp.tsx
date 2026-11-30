@@ -604,7 +604,7 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
   return (
     <div className="anim-rise">
       {/* الهيرو */}
-      <div className='relative overflow-hidden rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
+      <div className='relative overflow-hidden h-[248px] rounded-[1.8rem] text-white shadow-xl shadow-[#26301C]/40'>
         {/* الشريحة الحالية فقط — تتلاشى عند التبديل (لا إزاحة ولا طبقات) */}
         <div key={heroSlide.key} className='p-5 relative cursor-pointer hero-slide-in'
           onClick={() => heroSlide.ad && onOpenAd(heroSlide.ad)}>
