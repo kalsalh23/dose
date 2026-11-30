@@ -562,7 +562,6 @@ const heroBadge = (catalog?.settings?.hero_badge ?? '').trim();
         list.push({ key: 'ad-' + a.id, image: a.image_url || '/img/latte.jpg', badge: 'عرض حصري', title: a.title || 'عرض خاص', desc: a.description_ar ?? '' });
       }
     }
-    }
     if (list.length === 0) {
       list.push({
         key: 'default',
