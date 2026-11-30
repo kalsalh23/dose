@@ -604,16 +604,11 @@ function Dashboard({ token }: { token: string }) {
 function OrdersTab({ token }: { token: string }) {
   const [orders, setOrders] = useState<any[]>([]);
   const [searchOrderNum, setSearchOrderNum] = useState('');
-  const seenRef = useRef<Set<number>>(new Set(JSON.parse(localStorage.getItem('dose_seen_orders') || '[]')));
-  const firstLoad = useRef(true);
   const load = useCallback(async () => {
     try {
       const rows = await arpc<any[]>('admin_list_orders', { p_token: token, p_limit: 200 });
       if (!Array.isArray(rows)) return;
-      /* الإشعارات (صوت/تنبيه/Push) تُرسَل من AdminApp مرة واحدة فقط — هنا نكتفي بتحديث القائمة */
-      rows.forEach((o) => seenRef.current.add(o.order_number));
-      firstLoad.current = false;
-      try { localStorage.setItem('dose_seen_orders', JSON.stringify([...seenRef.current].slice(-500))); } catch {}
+      /* الإشعارات تُرسَل من AdminApp فقط — OrdersTab لا يكتب dose_seen_orders حتى لا يمسح طلبات أضافها AdminApp (تجنّب التكرار) */
       setOrders(rows);
     } catch {}
   }, [token]);
