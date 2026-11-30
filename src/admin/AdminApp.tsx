@@ -496,10 +496,26 @@ function Dashboard({ token }: { token: string }) {
   }, []);
 
   useEffect(() => {
-    const load = () => {
-      arpc<any>('admin_stats', { p_token: token }).then(setStats).catch(() => {});
+    const load = async () => {
+      const [server, rows] = await Promise.all([
+        arpc<any>('admin_stats', { p_token: token }).catch(() => null),
+        arpc<any[]>('admin_list_orders', { p_token: token, p_limit: 1000 }).catch(() => null),
+      ]);
+      const orders = Array.isArray(rows) ? rows : [];
+      const active = orders.filter((o) => o.status !== 'cancelled' && o.status !== 'ready').length;
+      const customers = new Set(orders.map((o) => o.customer_phone).filter(Boolean)).size;
+      const sales = orders
+        .filter((o) => o.status === 'ready')
+        .reduce((s, o) => s + (Number(o.total_cents) || 0), 0);
+      setStats({
+        ...(server ?? {}),
+        active_orders: active,
+        orders: orders.length,
+        customers,
+        sales_cents: sales,
+      });
     };
-    load(); const t = setInterval(load, 20000); return () => clearInterval(t);
+    load(); const t = setInterval(load, 10000); return () => clearInterval(t);
   }, [token]);
   /* الأرقام اليومية تُصفّر تلقائياً عند تبديل اليوم — مأخوذة من إحصاءات الخادم الدقيقة */
   const cards: { label: string; value: any; icon: IconName; color: string }[] = [
