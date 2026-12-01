@@ -456,7 +456,8 @@ returns jsonb language sql stable security definer set search_path = public as $
 
   select coalesce(jsonb_agg(x order by x.created_at desc), '[]'::jsonb) from (
     select o.id, o.order_number, o.status, o.fulfillment_type, o.total_cents, o.total_points, o.source, o.created_at,
-           o.delivery_map_url, o.points_awarded,
+           o.delivery_map_url, o.points_awarded, o.reward_code,
+           ((o.source = 'kiosk' and o.total_cents = 0) or o.reward_code is not null) as is_reward,
            coalesce(o.customer_name, c.full_name) as customer_name, coalesce(o.customer_phone, c.phone) as customer_phone,
            (select coalesce(jsonb_agg(jsonb_build_object('name_ar', i.name_ar, 'qty', i.qty, 'unit_price_cents', i.unit_price_cents, 'options', i.options)), '[]'::jsonb)
             from public.order_items i where i.order_id = o.id) as items
