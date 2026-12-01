@@ -2448,7 +2448,7 @@ function AboutPage({ catalog }: { catalog: Catalog | null }) {
           </p>
         <div className="mt-4 space-y-3">
           {credit('قصي مهند الصالح', 'مطور المنصة وبرمجتها', '0952639157')}
-          {credit('براء دهبية', 'صاحب الفكرة والدعم', '0966333006')}
+          {credit('براء دهبية', 'مطور برمجيات', '0966333006')}
         </div>
         <p className="mt-4 text-center text-[10px] font-bold text-white/60">صُنعت هذه المنصة بحب — Dose Cafe</p>
       </div>
