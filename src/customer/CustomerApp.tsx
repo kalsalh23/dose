@@ -219,6 +219,61 @@ function IosInstallBanner() {
   );
 }
 
+/* ============================ طلب تثبيت التطبيق (PWA) — يظهر فور الدخول ============================ */
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+function PwaInstallPrompt() {
+  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
+  const [show, setShow] = useState(() => {
+    try {
+      return !isStandalonePwa() && !localStorage.getItem('dose_pwa_dismissed');
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferred(e as BeforeInstallPromptEvent);
+      setShow(true);
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
+  }, []);
+  if (!show || isStandalonePwa()) return null;
+  const close = () => {
+    setShow(false);
+    try { localStorage.setItem('dose_pwa_dismissed', '1'); } catch {}
+  };
+  const install = async () => {
+    if (!deferred) return;
+    await deferred.prompt();
+    try { await deferred.userChoice; } catch {}
+    setDeferred(null);
+    setShow(false);
+  };
+  return (
+    <div className="mx-auto mt-3 w-fit max-w-[92vw] rounded-2xl bg-[#E3E9C8] px-4 py-3 text-[11px] font-bold leading-relaxed text-[#414D36] shadow anim-rise">
+      <div className="flex items-start gap-2">
+        <Icon name="bell" size={15} className="mt-0.5 flex-none" />
+        <p className="leading-relaxed">
+          ثبّت تطبيق <b>Dose</b> على شاشتك الرئيسية لتجربة أسرع وإشعارات فورية مجاناً.
+        </p>
+        <button onClick={close} className="flex-none rounded-full bg-white/70 p-1 text-[#7C8665]" aria-label="إغلاق">
+          <Icon name="x" size={13} />
+        </button>
+      </div>
+      {deferred && (
+        <button onClick={install} className="mt-2 w-full rounded-full bg-[#26301C] py-2 text-[11px] font-black text-[#C9D3A8] active:scale-95">
+          تثبيت التطبيق
+        </button>
+      )}
+    </div>
+  );
+}
+
 /* ============================ إعلان وسط الشاشة — يظهر بعد دقيقتين من التصفح ============================ */
 function MidAd({ ad, cur, onClose, onBrowse }: { ad: Ad; cur: string; onClose: () => void; onBrowse?: (slug: string) => void }) {
   const [p, setP] = useState(0);
@@ -1998,6 +2053,7 @@ export default function CustomerApp() {
 
       <main className="flex-1 px-4 pb-36 pt-2">
         <IosInstallBanner />
+        <PwaInstallPrompt />
         <Routes>
           <Route path="/" element={<Home key={homeKey} catalog={catalog} openProduct={setProduct} ads={heroAds} onOpenAd={(a) => setAdOpen(a)} selectedCat={selectedCat} onSelectCat={setSelectedCat} onOpenTeam={() => setTeamOpen(true)} />} />
           <Route path="/cart" element={
