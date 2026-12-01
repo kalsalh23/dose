@@ -43,7 +43,15 @@ begin
           select coalesce(sum(i.qty * i.unit_price_cents), 0)::int as val
           from public.order_items i where i.order_id = o.id
         ) rv on true
-        where o.status in ('ready','completed')
+        where (
+        -- الهدية (طلب كشك مجاني أو استبدال بكود نقاط) تُحتسب في المبلغ والطلبات عند الإكمال فقط
+        ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
+          and o.status = 'completed'
+        ) or (
+        -- الطلبات العادية تُحتسب في المبلغ والطلبات عند الجاهز أو المكتمل
+        not ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
+          and o.status in ('ready', 'completed')
+      )
           and (coalesce(o.completed_at, o.created_at) at time zone 'Asia/Damascus')::date between v_from and v_to
         group by 1
       )
@@ -86,7 +94,15 @@ begin
           select coalesce(sum(i.qty * i.unit_price_cents), 0)::int as val
           from public.order_items i where i.order_id = o.id
         ) rv on true
-        where o.status in ('ready','completed')
+        where (
+        -- الهدية (طلب كشك مجاني أو استبدال بكود نقاط) تُحتسب في المبلغ والطلبات عند الإكمال فقط
+        ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
+          and o.status = 'completed'
+        ) or (
+        -- الطلبات العادية تُحتسب في المبلغ والطلبات عند الجاهز أو المكتمل
+        not ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
+          and o.status in ('ready', 'completed')
+      )
           and (coalesce(o.completed_at, o.created_at) at time zone 'Asia/Damascus')::date between v_from and v_to
         group by 1
       )
@@ -132,7 +148,15 @@ begin
              else 0 end as redemption_value,
              o.reward_code
       from public.orders o
-      where o.status in ('ready','completed')
+      where (
+        -- الهدية (طلب كشك مجاني أو استبدال بكود نقاط) تُحتسب في الطلبات عند الإكمال فقط
+        ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
+          and o.status = 'completed'
+        ) or (
+        -- الطلبات العادية تُحتسب في الطلبات عند الجاهز أو المكتمل
+        not ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
+          and o.status in ('ready', 'completed')
+      )
         and (coalesce(o.completed_at, o.created_at) at time zone 'Asia/Damascus')::date between v_from and v_to
       limit 500
     ) z)
