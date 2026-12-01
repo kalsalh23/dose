@@ -550,21 +550,27 @@ function Dashboard({ token }: { token: string }) {
         arpc<any[]>('admin_list_customers', { p_token: token }).catch(() => null),
         arpc<any[]>('admin_list_redemptions', { p_token: token }).catch(() => null),
       ]);
-      const orders = Array.isArray(rows) ? rows : [];
+      const allOrders = Array.isArray(rows) ? rows : [];
+      /* اليوم الحالي بالتوقيت المحلي */
+      const today = (new Date(Date.now() - new Date().getTimezoneOffset() * 60000)).toISOString().slice(0, 10);
+      const localDate = (iso: string) => {
+        if (!iso) return '';
+        const d = new Date(iso);
+        const pad = (n: number) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      };
+      /* تصفية الطلبات والاستبدالات לפי اليوم الحالي فقط — طلبات الأمس لا تُحتسب في إحصائيات اليوم */
+      const orders = allOrders.filter((o) => localDate(o.created_at) === today);
       const active = orders.filter((o) => o.status !== 'cancelled' && o.status !== 'ready').length;
-      const customers = Array.isArray(custRows)
-        ? custRows.length
-        : new Set(orders.map((o) => o.customer_phone).filter(Boolean)).size;
-      const sales = orders
-        .filter((o) => o.status === 'ready')
-        .reduce((s, o) => s + (Number(o.total_cents) || 0), 0);
-      const redemptions = Array.isArray(redRows) ? redRows.length : (server?.redemptions ?? 0);
+      const customers = Array.isArray(custRows) ? custRows.length : new Set(allOrders.map((o) => o.customer_phone).filter(Boolean)).size;
+      const allRedemptions = Array.isArray(redRows) ? redRows : [];
+      const redemptions = allRedemptions.filter((r) => localDate(r.created_at || r.redeemed_at) === today).length;
       setStats({
         ...(server ?? {}),
         active_orders: active,
         orders: orders.length,
         customers,
-        sales_cents: sales,
+        sales_cents: orders.filter((o) => o.status === 'ready').reduce((s, o) => s + (Number(o.total_cents) || 0), 0),
         redemptions,
       });
     };
