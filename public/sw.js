@@ -1,4 +1,4 @@
-const CACHE = 'dose-v8';
+const CACHE = 'dose-v9';
 const CORE = ['/', '/logo.jpg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
