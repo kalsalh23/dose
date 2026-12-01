@@ -31,7 +31,7 @@ begin
       with days as (select generate_series(v_from, v_to, interval '1 day')::date as day),
       live as (
         select (coalesce(o.completed_at, o.created_at) at time zone 'Asia/Damascus')::date as day,
-               sum(o.total_cents)::int as total_cents,
+               sum(case when ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null)) then rv.val else o.total_cents end)::int as total_cents,
                count(*)::int as orders_count,
                count(*) filter (where o.source = 'kiosk')::int as kiosk_orders,
                count(*) filter (where o.source = 'kiosk' and o.total_cents = 0)::int as kiosk_reward_orders,
@@ -82,7 +82,7 @@ begin
       with days as (select generate_series(v_from, v_to, interval '1 day')::date as day),
       live as (
         select (coalesce(o.completed_at, o.created_at) at time zone 'Asia/Damascus')::date as day,
-               sum(o.total_cents)::int as total_cents,
+               sum(case when ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null)) then rv.val else o.total_cents end)::int as total_cents,
                count(*)::int as orders_count,
                count(*) filter (where o.source = 'kiosk')::int as kiosk_orders,
                count(*) filter (where o.source = 'kiosk' and o.total_cents = 0)::int as kiosk_reward_orders,
