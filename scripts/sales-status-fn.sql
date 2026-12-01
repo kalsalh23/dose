@@ -15,10 +15,10 @@ declare
   v_is_reward boolean;
   titles jsonb := jsonb_build_object(
     'confirmed','✅ تم تأكيد طلبك','preparing','👨‍🍳 طلبك قيد التحضير',
-    'ready','☕ طلبك جاهز','completed','✅ تم إكمال طلبك','cancelled','❌ تم إلغاء طلبك');
+    'ready','☕ طلبك جاهز','out_for_delivery','🛵 طلبك في الطريق إليك','completed','✅ تم إكمال طلبك','cancelled','❌ تم إلغاء طلبك');
 begin
   if not public._valid_admin(p_token) then raise exception 'unauthorized'; end if;
-  if p_status not in ('pending','confirmed','preparing','ready','completed','cancelled') then raise exception 'invalid_status'; end if;
+  if p_status not in ('pending','confirmed','preparing','ready','out_for_delivery','completed','cancelled') then raise exception 'invalid_status'; end if;
   select * into o from public.orders where id = p_order_id;
   if o is null then raise exception 'not_found'; end if;
   if o.status = p_status then return jsonb_build_object('ok', true); end if;
