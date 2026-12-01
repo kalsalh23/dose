@@ -625,11 +625,11 @@ const { busy, wrap } = useAdminAction();
   };
 
   const setStatus = (id: string, status: string) => wrap(async () => {
-    await arpc('admin_set_order_status', { p_token: token, p_order_id: id, p_status: status });
+    await arpc('admin_set_order_status', { p_token: token, p_order_id: id, p_status: status, p_eta_minutes: null });
     load();
   });
 
-  const STATUSES = ['pending', 'preparing', 'out_for_delivery', 'ready'];
+  const STATUSES = ['pending', 'confirmed', 'preparing', 'ready', 'completed', 'cancelled'];
   const filteredOrders = searchOrderNum
     ? orders.filter((o) => String(o.order_number).includes(searchOrderNum))
     : orders;

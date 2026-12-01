@@ -1,4 +1,5 @@
 drop function if exists public.admin_set_order_status(uuid, uuid, text);
+drop function if exists public.admin_set_order_status(uuid, uuid, text, integer);
 
 -- تأكد من وجود الأعمدة المطلوبة في جدول الطلبات (لتفادي خطأ "column does not exist")
 alter table public.orders add column if not exists completed_at timestamptz;
