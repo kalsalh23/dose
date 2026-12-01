@@ -107,7 +107,15 @@ begin
              sum(i.qty)::int as qty,
              sum(i.qty * i.unit_price_cents)::int as revenue_cents
       from public.orders o join public.order_items i on i.order_id = o.id
-      where o.status in ('ready','completed')
+      where (
+        -- الهدية (طلب كشك مجاني أو استبدال بكود نقاط) تُحتسب في الجرد فقط عند الإكمال
+        ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
+          and o.status = 'completed'
+        ) or (
+        -- الطلبات العادية تُحتسب في الجرد عند الجاهز أو المكتمل
+        not ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
+          and o.status in ('ready', 'completed')
+      )
         and (coalesce(o.completed_at, o.created_at) at time zone 'Asia/Damascus')::date between v_from and v_to
       group by 1
     ) y),
