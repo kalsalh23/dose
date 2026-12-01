@@ -219,24 +219,76 @@ function IosInstallBanner() {
   );
 }
 
-/* ============================ طلب تثبيت التطبيق (PWA) — يظهر فور الدخول ============================ */
+/* ==========================── طلب تثبيت التطبيق (PWA) — بانر منبثق عند التوفر ============================ */
 interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
+  prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 function PwaInstallPrompt() {
+  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
+  const [dismissed, setDismissed] = useState(() => {
+    try { return localStorage.getItem('dose_pwa_dismissed') === '1'; } catch { return false; }
+  });
+  const installed = isStandalonePwa();
+
   useEffect(() => {
-    /* في كل زيارة (إذا لم يُثبَّت) يُفعّل نافذة التثبيت الأصلية للمتصفح تلقائياً */
+    if (installed || dismissed) return;
     const onPrompt = (e: Event) => {
       e.preventDefault();
-      try {
-        (e as BeforeInstallPromptEvent).prompt().catch(() => {});
-      } catch {}
+      setDeferred(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      try { localStorage.setItem('dose_pwa_installed', '1'); } catch {}
+      setDeferred(null);
     };
     window.addEventListener('beforeinstallprompt', onPrompt);
-    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
-  }, []);
-  return null;
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, [installed, dismissed]);
+
+  const install = async () => {
+    if (!deferred) return;
+    try {
+      const { outcome } = await deferred.prompt();
+      if (outcome === 'accepted') {
+        try { localStorage.setItem('dose_pwa_installed', '1'); } catch {}
+      }
+      setDeferred(null);
+    } catch {}
+  };
+
+  const close = () => {
+    setDismissed(true);
+    try { localStorage.setItem('dose_pwa_dismissed', '1'); } catch {}
+    setDeferred(null);
+  };
+
+  if (installed || dismissed || !deferred) return null;
+
+  return (
+    <div className="fixed inset-0 z-[250] grid place-items-center p-4 bg-black/40 backdrop-blur-sm" onClick={close}>
+      <div className="relative w-full max-w-xs overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <button onClick={close} className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-black/15 text-white" aria-label="إغلاق">
+          <Icon name="x" size={15} />
+        </button>
+        <div className="p-5 text-center">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#E3E9C8] px-3 py-1.5 text-[#414D36] font-black text-[11px]">
+            <Icon name="phone" size={13} />
+            ثبت التطبيق
+          </div>
+          <h3 className="mt-3 text-xl font-black text-[#26301C]">Dose على شاشتك الرئيسية</h3>
+          <p className="mt-1 text-xs font-medium text-[#7C8665]">ثبّت التطبيق للوصول السريع والإشعارات الفورية</p>
+          <button onClick={(e) => { e.stopPropagation(); install(); }}
+            className="mt-4 w-full rounded-full bg-gradient-to-l from-[#C9D3A8] to-[#A9B87F] py-3.5 text-base font-black text-[#26301C] shadow-lg shadow-[#8a6a48]/30 transition active:scale-[.98]">
+            ثبت الآن
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /* ============================ إعلان وسط الشاشة — يظهر بعد دقيقتين من التصفح ============================ */
