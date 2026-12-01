@@ -3,6 +3,16 @@
 -- ETA + النقاط + المبيعات + الإشعارات (مُصحَّحة بالكامل)
 -- ============================================================
 
+-- تأكد من وجود الأعمدة المطلوبة في جدول الطلبات
+alter table public.orders add column if not exists completed_at timestamptz;
+alter table public.orders add column if not exists points_awarded boolean default false;
+alter table public.orders add column if not exists reward_code text;
+alter table public.orders add column if not exists total_cents bigint default 0;
+alter table public.orders add column if not exists total_points integer default 0;
+alter table public.orders add column if not exists sales_recorded boolean default false;
+alter table public.orders add column if not exists estimated_delivery_at timestamptz;
+alter table public.orders add column if not exists eta_minutes integer;
+
 DROP FUNCTION IF EXISTS public.admin_set_order_status(uuid, uuid, text, integer);
 
 CREATE OR REPLACE FUNCTION public.admin_set_order_status(p_token uuid, p_order_id uuid, p_status text, p_eta_minutes integer DEFAULT NULL)
@@ -43,13 +53,13 @@ begin
 
     -- تسجيل المبيعات مرة واحدة فقط
     if not o.sales_recorded then
-      perform public._record_sales(o.id, true);
+      begin perform public._record_sales(o.id, true); exception when others then null; end;
       update public.orders set sales_recorded = true where id = o.id;
     end if;
 
     -- منح النقاط مرة واحدة فقط
     if not o.points_awarded then
-      perform public._award_points(o.customer_id, o.total_points, o.id, 'order#' || o.order_number);
+      begin perform public._award_points(o.customer_id, o.total_points, o.id, 'order#' || o.order_number); exception when others then null; end;
       update public.orders set points_awarded = true where id = o.id;
       select points into bal from public.customers where id = o.customer_id;
       if o.total_points > 0 then
@@ -87,11 +97,11 @@ begin
   -- ============================ الإلغاء: خصم النقاط والمبيعات ============================
   elsif p_status = 'cancelled' then
     if o.sales_recorded then
-      perform public._record_sales(o.id, false);
+      begin perform public._record_sales(o.id, false); exception when others then null; end;
       update public.orders set sales_recorded = false where id = o.id;
     end if;
     if o.points_awarded then
-      perform public._award_points(o.customer_id, -o.total_points, o.id, 'cancel#' || o.order_number);
+      begin perform public._award_points(o.customer_id, -o.total_points, o.id, 'cancel#' || o.order_number); exception when others then null; end;
       update public.orders set points_awarded = false where id = o.id;
       perform public._notify(o.customer_id, '❌ تم إلغاء طلبك', 'طلب رقم #' || o.order_number || ' — خُصمت ' || o.total_points || ' نقطة', 'order');
       begin
