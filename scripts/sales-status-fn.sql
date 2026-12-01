@@ -1,4 +1,12 @@
 drop function if exists public.admin_set_order_status(uuid, uuid, text);
+
+-- تأكد من وجود الأعمدة المطلوبة في جدول الطلبات (لتفادي خطأ "column does not exist")
+alter table public.orders add column if not exists completed_at timestamptz;
+alter table public.orders add column if not exists points_awarded boolean default false;
+alter table public.orders add column if not exists reward_code text;
+alter table public.orders add column if not exists total_cents bigint default 0;
+alter table public.orders add column if not exists total_points integer default 0;
+
 create or replace function public.admin_set_order_status(p_token uuid, p_order_id uuid, p_status text)
 returns jsonb language plpgsql security definer set search_path = public as $$
 
