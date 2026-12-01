@@ -2052,8 +2052,6 @@ export default function CustomerApp() {
       </header>
 
       <main className="flex-1 px-4 pb-36 pt-2">
-        <IosInstallBanner />
-        <PwaInstallPrompt />
         <Routes>
           <Route path="/" element={<Home key={homeKey} catalog={catalog} openProduct={setProduct} ads={heroAds} onOpenAd={(a) => setAdOpen(a)} selectedCat={selectedCat} onSelectCat={setSelectedCat} onOpenTeam={() => setTeamOpen(true)} />} />
           <Route path="/cart" element={
