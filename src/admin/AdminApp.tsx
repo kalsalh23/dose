@@ -668,7 +668,7 @@ const { busy, wrap } = useAdminAction();
       </div>
       {filteredOrders.map((o) => {
         const rewardOrder = o.is_reward === true || o.reward_code != null || Number(o.total_cents) === 0;
-        const giftAmt = rewardOrder ? (o.items ?? []).reduce((s, it) => s + (Number(it.qty || 0) * Number(it.unit_price_cents || 0)), 0) : 0;
+        const giftAmt = rewardOrder ? Number(o.reward_price_cents || 0) || (o.items ?? []).reduce((s, it) => s + (Number(it.qty || 0) * Number(it.unit_price_cents || 0)), 0) : 0;
         return (
         <Card key={o.id} className={rewardOrder ? '!ring-2 !ring-[#EAC98F] !bg-[#FFF9EC]' : o.status === 'ready' ? '!ring-2 !ring-emerald-400 !bg-emerald-50/70' : o.status === 'pending' ? '!ring-2 !ring-[#EAC98F] !bg-[#FFF9EC] animate-pulse-slow' : ''}>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -693,7 +693,7 @@ const { busy, wrap } = useAdminAction();
             <div><p className="font-bold text-neutral-400">العميل</p><p className="mt-0.5 font-extrabold text-coffee-900">{o.customer_name}</p><p dir="ltr" className="text-neutral-500">{o.customer_phone}</p></div>
             <div><p className="font-bold text-neutral-400">نوع الطلب</p><p className="mt-0.5 font-extrabold text-coffee-900">{o.fulfillment_type === 'delivery' ? '🚚 توصيل' : '🏪 استلام'}</p></div>
               <div className="flex flex-col gap-1">
-              <span className="text-sm font-extrabold text-gold-deep">{rewardOrder ? (giftAmt > 0 ? eur(giftAmt, 'ل.س') + ' 🎁' : 'مجاني 🎁') : <>{eur(o.total_cents, 'ل.س')} · ⭐{o.total_points}</>}</span>
+              <span className="text-sm font-extrabold text-gold-deep">{rewardOrder ? eur(giftAmt > 0 ? giftAmt : 0, 'ل.س') + ' 🎁' : <>{eur(o.total_cents, 'ل.س')} · ⭐{o.total_points}</>}</span>
             </div>
             <div className="flex flex-col gap-1.5">
               {o.delivery_map_url && (
@@ -1018,11 +1018,9 @@ function SalesTab({ token }: { token: string }) {
                           <td className="p-3 text-sm font-bold text-neutral-700">{o.customer_name || '—'}</td>
                           <td className="p-3 font-bold text-coffee-900">
                             {isReward(o)
-                              ? (giftPrice(o) != null
-                                ? <>
-                                  {money(giftPrice(o))} <span className="text-[10px] font-bold text-[#6D28D9]">🎁</span>
-                                </>
-                                : <><span className="text-[10px] font-bold text-[#6D28D9]">مجاني 🎁</span></>)
+                              ? <>
+                                  {money(giftPrice(o) ?? 0)} <span className="text-[10px] font-bold text-[#6D28D9]">🎁</span>
+                              </>
                               : money(o.total_cents)}
                           </td>
                           <td className="p-3">
