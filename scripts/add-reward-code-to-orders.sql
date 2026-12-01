@@ -44,9 +44,9 @@ begin
           from public.order_items i where i.order_id = o.id
         ) rv on true
         where (
-        -- الهدية (طلب كشك مجاني أو استبدال بكود نقاط) تُحتسب في المبلغ والطلبات عند الإكمال فقط
+        -- الهدية تظهر في المبيعات والهدايا عند أي حالة (pending/ready/completed)
         ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
-          and o.status = 'completed'
+          and o.status in ('pending', 'ready', 'completed')
         ) or (
         -- الطلبات العادية تُحتسب في المبلغ والطلبات عند الجاهز أو المكتمل
         not ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
@@ -95,9 +95,9 @@ begin
           from public.order_items i where i.order_id = o.id
         ) rv on true
         where (
-        -- الهدية (طلب كشك مجاني أو استبدال بكود نقاط) تُحتسب في المبلغ والطلبات عند الإكمال فقط
+        -- الهدية تظهر في المبيعات والهدايا عند أي حالة (pending/ready/completed)
         ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
-          and o.status = 'completed'
+          and o.status in ('pending', 'ready', 'completed')
         ) or (
         -- الطلبات العادية تُحتسب في المبلغ والطلبات عند الجاهز أو المكتمل
         not ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
@@ -149,9 +149,9 @@ begin
              o.reward_code
       from public.orders o
       where (
-        -- الهدية (طلب كشك مجاني أو استبدال بكود نقاط) تُحتسب في الطلبات عند الإكمال فقط
+        -- الهدية تظهر في المبيعات والهدايا عند أي حالة (pending/ready/completed)
         ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
-          and o.status = 'completed'
+          and o.status in ('pending', 'ready', 'completed')
         ) or (
         -- الطلبات العادية تُحتسب في الطلبات عند الجاهز أو المكتمل
         not ((o.source = 'kiosk' and o.total_cents = 0) or (o.reward_code is not null))
