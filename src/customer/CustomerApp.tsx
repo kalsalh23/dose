@@ -1190,7 +1190,7 @@ function RewardsPage({ catalog, myData, session, onRedeem }: any) {
 function TeamModal({ onClose }: { onClose: () => void }) {
   const team = [
     { name: 'قصي مهند الصالح', role: 'تطوير التطبيق', phone: '0952639157', icon: 'user' as IconName },
-    { name: 'براء دهبية', role: 'مطور برمجيات', phone: '0966333006', icon: 'code' as IconName },
+    { name: 'براء علي دهبية', role: 'مطور برمجيات', phone: '0966333006', icon: 'code' as IconName },
   ];
   return (
     <div className="fixed inset-0 z-[220] grid place-items-center bg-black/25 p-5 backdrop-blur-sm anim-fade" onClick={onClose}>
@@ -2448,7 +2448,7 @@ function AboutPage({ catalog }: { catalog: Catalog | null }) {
           </p>
         <div className="mt-4 space-y-3">
           {credit('قصي مهند الصالح', 'مطور المنصة وبرمجتها', '0952639157')}
-          {credit('براء دهبية', 'مطور برمجيات', '0966333006')}
+          {credit('براء علي دهبية', 'مطور برمجيات', '0966333006')}
         </div>
         <p className="mt-4 text-center text-[10px] font-bold text-white/60">صُنعت هذه المنصة بحب — Dose Cafe</p>
       </div>
