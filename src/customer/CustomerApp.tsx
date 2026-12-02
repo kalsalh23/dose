@@ -494,7 +494,7 @@ function FeaturedCategories({ catalog, cat, setCat }: { catalog: Catalog | null;
               className={`relative h-24 w-32 flex-none overflow-hidden rounded-[1.3rem] shadow-md transition active:scale-95 anim-rise ${active ? 'ring-[3px] ring-[#5C6B3C]' : 'ring-1 ring-[#D5DEB4]'}`}>
               {c.slug === 'all'
                 ? <span className="grid size-full place-items-center bg-gradient-to-br from-[#414D36] to-[#26301C] text-[#C9D3A8]"><Icon name="package" size={24} /></span>
-                : <img src={CAT_IMAGES[c.slug] ?? '/img/latte.jpg'} alt={c.name_ar} className='size-full object-cover' loading='lazy' decoding='async' />}
+                : <img src={c.image_url || CAT_IMAGES[c.slug] || '/img/latte.jpg'} alt={c.name_ar} className='size-full object-cover' loading='lazy' decoding='async' />}
               <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
               <span className="absolute inset-x-0 bottom-0 pb-2 text-center text-[12px] font-black text-white drop-shadow">{c.name_ar}</span>
             </button>
